@@ -4,37 +4,26 @@ import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 
 export const metadata: Metadata = {
-  title: "AI Engineering Glossary | Code · Data · AI",
+  title: "AI Concepts Handbook | Code · Data · AI",
   description:
-    "Searchable AI concepts with software engineering analogies, trade-offs, and runnable code examples."
+    "Interactive AI engineering handbook with beginner step-by-step mental models, real-world scenarios, pitfalls, and code examples."
 };
 
 interface AiGlossaryPageProps {
-  searchParams: Promise<{ layer?: string }>;
+  searchParams: Promise<{ layer?: string; term?: string }>;
 }
 
 export default async function AiGlossaryPage({ searchParams }: AiGlossaryPageProps) {
   const params = await searchParams;
   const initialLayerId = typeof params.layer === "string" ? params.layer : null;
+  const initialTermId = typeof params.term === "string" ? params.term : null;
 
   return (
     <>
       <Navbar />
 
-      <main id="main-content" className="app-container main-layout">
-        <section className="page-intro">
-          <div className="kicker">
-            <span className="kicker-dot" aria-hidden="true" />
-            AI Engineering · Concept Reference
-          </div>
-          <h1 className="editorial-title">AI Engineering Glossary</h1>
-          <p className="lead-copy">
-            23 essential terms explained in plain English with software engineering analogies.
-            Expand any card for trade-offs and code, or open the side drawer for focused reading.
-          </p>
-        </section>
-
-        <AiGlossaryClient initialLayerId={initialLayerId} />
+      <main id="main-content" className="app-container docs-page-wrap">
+        <AiGlossaryClient initialLayerId={initialLayerId} initialTermId={initialTermId} />
       </main>
 
       <Footer />
