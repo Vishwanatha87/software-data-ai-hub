@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { CAPSTONE_PROJECT } from "@/data/systemDesign";
 import { CodeBlock } from "./CodeBlock";
 import { useStudyTutor } from "./StudyTutorProvider";
@@ -21,6 +22,7 @@ export function SystemDesignCapstoneClient({
       : CAPSTONE_PROJECT.milestones[0].id
   );
   const [doneIds, setDoneIds] = useState<string[]>([]);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     if (
@@ -52,111 +54,185 @@ export function SystemDesignCapstoneClient({
     }
   };
 
-  const active =
-    CAPSTONE_PROJECT.milestones.find((m) => m.id === selectedId) ??
-    CAPSTONE_PROJECT.milestones[0];
+  const activeIdx = CAPSTONE_PROJECT.milestones.findIndex((m) => m.id === selectedId);
+  const safeIdx = activeIdx >= 0 ? activeIdx : 0;
+  const active = CAPSTONE_PROJECT.milestones[safeIdx];
+  const prevMilestone = safeIdx > 0 ? CAPSTONE_PROJECT.milestones[safeIdx - 1] : null;
+  const nextMilestone =
+    safeIdx < CAPSTONE_PROJECT.milestones.length - 1
+      ? CAPSTONE_PROJECT.milestones[safeIdx + 1]
+      : null;
+
+  const selectMilestone = (id: string) => {
+    setSelectedId(id);
+    setMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
-    <div className="sd-stack-section">
-      <div className="sd-math-grid">
-        {CAPSTONE_PROJECT.targetScale.map((stat) => (
-          <div key={stat.label} className="sd-math-card">
-            <span className="sd-math-label">{stat.label}</span>
-            <span className="sd-math-val">{stat.value}</span>
-          </div>
-        ))}
-      </div>
-
-      <div className="sd-milestone-nav" role="tablist" aria-label="Capstone build milestones">
-        {CAPSTONE_PROJECT.milestones.map((m) => {
-          const isCurrent = m.id === active.id;
-          const isDone = doneIds.includes(m.id);
-          return (
-            <button
-              key={m.id}
-              type="button"
-              role="tab"
-              aria-selected={isCurrent}
-              className={`sd-milestone-btn ${isCurrent ? "is-active" : ""} ${isDone ? "is-done" : ""}`}
-              onClick={() => setSelectedId(m.id)}
-            >
-              <span className="sd-tab-num">
-                Step {m.stepNumber} · {m.dayRange}
-              </span>
-              <span>{m.phaseLabel}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <article className="sd-detail-card">
-        <div className="article-meta-row">
-          <span className="track-badge badge-indigo">
-            Milestone {active.stepNumber} of 7 · {active.dayRange}
+    <div className="docs-shell">
+      <div className="mobile-docs-bar">
+        <button
+          type="button"
+          className="mobile-sidebar-toggle"
+          onClick={() => setMobileMenuOpen((v) => !v)}
+          aria-expanded={mobileMenuOpen}
+        >
+          <span>
+            Capstone Step {active.stepNumber}/7 · {active.phaseLabel}
           </span>
-          <label className="sd-milestone-check">
-            <input
-              type="checkbox"
-              checked={doneIds.includes(active.id)}
-              onChange={() => toggleMilestoneDone(active.id)}
-            />
-            <span>Mark milestone built</span>
-          </label>
-          <button
-            type="button"
-            className="btn-secondary btn-xs"
-            onClick={() => askTutor(active.tutorPrompt)}
-          >
-            Review with Study Tutor
-          </button>
-        </div>
+          <span>{mobileMenuOpen ? "Close ▲" : "Browse ▼"}</span>
+        </button>
+      </div>
 
-        <h2 className="sd-detail-title">{active.title}</h2>
-        <p className="sd-detail-lead">{active.goal}</p>
-
-        <section className="article-section">
-          <h3 className="sd-subhead">What You Build in This Step</h3>
-          <ul className="sd-bullet-list">
-            {active.deliverables.map((d, idx) => (
-              <li key={idx}>{d}</li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="article-section">
-          <h3 className="sd-subhead">Component Flow</h3>
-          <div className="sd-diagram">
-            {active.topology.map((hop, idx) => (
-              <div key={hop.node} className="sd-diagram-step">
-                <div className="sd-node">
-                  <span className="sd-node-idx">{String(idx + 1).padStart(2, "0")}</span>
-                  <strong className="sd-node-title">{hop.node}</strong>
-                  <span className="sd-node-role">{hop.role}</span>
-                </div>
-                {idx < active.topology.length - 1 && (
-                  <span className="sd-arrow" aria-hidden="true">
-                    &rarr;
-                  </span>
-                )}
-              </div>
-            ))}
+      <aside
+        className={`docs-sidebar ${mobileMenuOpen ? "is-open" : ""}`}
+        aria-label="Capstone milestones navigation"
+      >
+        <div className="sidebar-sticky">
+          <div className="sidebar-group">
+            <div className="sidebar-group-label">TinyLink Capstone ({doneIds.length}/7)</div>
+            <ul className="sidebar-list">
+              {CAPSTONE_PROJECT.milestones.map((m) => {
+                const isCurrent = m.id === active.id;
+                const isDone = doneIds.includes(m.id);
+                return (
+                  <li key={m.id}>
+                    <button
+                      type="button"
+                      className={`sidebar-item-btn ${isCurrent ? "is-active" : ""}`}
+                      onClick={() => selectMilestone(m.id)}
+                      aria-current={isCurrent ? "page" : undefined}
+                    >
+                      <span>
+                        {isDone ? "✓ " : ""}Step {m.stepNumber}: {m.phaseLabel}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
-        </section>
 
-        <section className="article-section">
-          <h3 className="sd-subhead">Reference Implementation Module</h3>
-          <CodeBlock title={active.codeTitle} language={active.codeLanguage} code={active.code} />
-        </section>
+          <div className="sidebar-group">
+            <div className="sidebar-group-label">Target Production Scale</div>
+            <div className="sd-sidebar-stats">
+              {CAPSTONE_PROJECT.targetScale.map((stat) => (
+                <div key={stat.label} className="sd-sidebar-stat">
+                  <span>{stat.label}</span>
+                  <strong>{stat.value}</strong>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </aside>
 
-        <section className="article-section">
-          <h3 className="sd-subhead">Self-Check Questions Before Moving On</h3>
-          <ul className="mistakes-list">
-            {active.selfCheck.map((q, idx) => (
-              <li key={idx}>{q}</li>
-            ))}
-          </ul>
-        </section>
-      </article>
+      <div className="docs-main">
+        <article className="concept-article">
+          <div className="article-meta-row">
+            <span className="track-badge badge-indigo">
+              Milestone {active.stepNumber} of 7 · {active.dayRange}
+            </span>
+            <label className="sd-milestone-check">
+              <input
+                type="checkbox"
+                checked={doneIds.includes(active.id)}
+                onChange={() => toggleMilestoneDone(active.id)}
+              />
+              <span>Mark milestone built</span>
+            </label>
+            <Link href="/system-design/tracker" className="layer-crumb-link">
+              30-Day Tracker &rarr;
+            </Link>
+          </div>
+
+          <h1 className="editorial-title">{active.title}</h1>
+          <p className="sd-detail-lead">{active.goal}</p>
+
+          <div className="tldr-box">
+            <span className="tldr-label">{CAPSTONE_PROJECT.title}</span>
+            <p>{CAPSTONE_PROJECT.whyThisProject}</p>
+          </div>
+
+          <section className="article-section">
+            <h2 className="article-h2">What You Build in This Step</h2>
+            <ul className="sd-bullet-list">
+              {active.deliverables.map((d, idx) => (
+                <li key={idx}>{d}</li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="article-section">
+            <h2 className="article-h2">Component Flow</h2>
+            <div className="sd-diagram">
+              {active.topology.map((hop, idx) => (
+                <div key={hop.node} className="sd-diagram-step">
+                  <div className="sd-node">
+                    <span className="sd-node-idx">{String(idx + 1).padStart(2, "0")}</span>
+                    <strong className="sd-node-title">{hop.node}</strong>
+                    <span className="sd-node-role">{hop.role}</span>
+                  </div>
+                  {idx < active.topology.length - 1 && (
+                    <span className="sd-arrow" aria-hidden="true">
+                      &rarr;
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="article-section">
+            <h2 className="article-h2">Reference Implementation Module</h2>
+            <CodeBlock title={active.codeTitle} language={active.codeLanguage} code={active.code} />
+          </section>
+
+          <section className="article-section">
+            <h2 className="article-h2">Self-Check Questions Before Moving On</h2>
+            <ul className="mistakes-list">
+              {active.selfCheck.map((q, idx) => (
+                <li key={idx}>{q}</li>
+              ))}
+            </ul>
+          </section>
+
+          <div className="sd-action-footer">
+            <span className="sd-phase-tag">Stuck or ready to test your architecture?</span>
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => askTutor(active.tutorPrompt)}
+            >
+              Review with Study Tutor
+            </button>
+          </div>
+
+          <nav className="reader-pager" aria-label="Capstone milestone pagination">
+            {prevMilestone ? (
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => selectMilestone(prevMilestone.id)}
+              >
+                &larr; Step {prevMilestone.stepNumber}: {prevMilestone.phaseLabel}
+              </button>
+            ) : (
+              <span />
+            )}
+            {nextMilestone && (
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => selectMilestone(nextMilestone.id)}
+              >
+                Step {nextMilestone.stepNumber}: {nextMilestone.phaseLabel} &rarr;
+              </button>
+            )}
+          </nav>
+        </article>
+      </div>
     </div>
   );
 }

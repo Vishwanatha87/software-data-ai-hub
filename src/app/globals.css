@@ -1617,8 +1617,8 @@ html[data-theme="light"] .theme-toggle .icon-sun {
   .docs-sidebar {
     display: block;
     position: sticky;
-    top: 122px;
-    max-height: calc(100vh - 142px);
+    top: 136px;
+    max-height: calc(100vh - 156px);
     overflow-y: auto;
   }
 }
@@ -2902,6 +2902,33 @@ html[data-theme="light"] .theme-toggle .icon-sun {
   font-weight: 600;
   color: var(--text-secondary);
   cursor: pointer;
+}
+
+.sd-sidebar-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-inline: 0.45rem;
+}
+
+.sd-sidebar-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.75rem;
+}
+
+.sd-sidebar-stat span {
+  color: var(--text-muted);
+}
+
+.sd-sidebar-stat strong {
+  color: var(--text-primary);
+  font-size: 0.8rem;
 }
 
 @media (max-width: 780px) {

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { SystemDesignHldClient } from "@/components/SystemDesignHldClient";
@@ -22,24 +21,7 @@ export default async function SystemDesignHldPage({ searchParams }: HldPageProps
     <>
       <Navbar />
 
-      <main id="main-content" className="app-container main-layout">
-        <section className="section-header">
-          <div className="page-intro">
-            <div className="kicker">
-              <span className="kicker-dot" aria-hidden="true" />
-              System Design · High-Level Design
-            </div>
-            <h1 className="editorial-title">HLD Building Blocks &amp; Real Case Studies</h1>
-            <p className="lead-copy">
-              Every blueprint pairs back-of-the-envelope SLA numbers with request topology, real
-              SQL/TypeScript code, and what actually breaks first at 10&times; traffic.
-            </p>
-          </div>
-          <Link href="/system-design/capstone" className="btn-secondary">
-            Explore Capstone Build &rarr;
-          </Link>
-        </section>
-
+      <main id="main-content" className="app-container docs-page-wrap">
         <SystemDesignHldClient initialStudyId={initialStudyId} />
       </main>
 

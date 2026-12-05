@@ -88,7 +88,7 @@ export function SystemDesignFundamentalsClient({
   };
 
   return (
-    <div className="docs-layout">
+    <div className="docs-shell">
       <div className="mobile-docs-bar">
         <button
           type="button"

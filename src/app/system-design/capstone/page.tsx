@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { SystemDesignCapstoneClient } from "@/components/SystemDesignCapstoneClient";
-import { CAPSTONE_PROJECT } from "@/data/systemDesign";
 
 export const metadata: Metadata = {
   title: "Capstone: TinyLink + Click Telemetry | Code · Data · AI",
@@ -23,21 +21,7 @@ export default async function SystemDesignCapstonePage({ searchParams }: Capston
     <>
       <Navbar />
 
-      <main id="main-content" className="app-container main-layout">
-        <section className="section-header">
-          <div className="page-intro">
-            <div className="kicker">
-              <span className="kicker-dot" aria-hidden="true" />
-              System Design · Week 4 Synthesis Project
-            </div>
-            <h1 className="editorial-title">{CAPSTONE_PROJECT.title}</h1>
-            <p className="lead-copy">{CAPSTONE_PROJECT.whyThisProject}</p>
-          </div>
-          <Link href="/system-design/tracker" className="btn-secondary">
-            Back to 30-Day Tracker
-          </Link>
-        </section>
-
+      <main id="main-content" className="app-container docs-page-wrap">
         <SystemDesignCapstoneClient initialMilestoneId={initialMilestoneId} />
       </main>
 
