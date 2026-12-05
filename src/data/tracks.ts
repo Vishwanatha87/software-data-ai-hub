@@ -46,7 +46,8 @@ export const TECHNOLOGY_TRACKS: TechnologyTrack[] = [
       { label: "Glossary", href: "/ai/glossary" },
       { label: "Compare", href: "/ai/compare" },
       { label: "6-Week Roadmap", href: "/ai/roadmap" },
-      { label: "Cheat Sheet", href: "/ai/cheatsheet" }
+      { label: "Cheat Sheet", href: "/ai/cheatsheet" },
+      { label: "Study Tutor", href: "/ai/tutor" }
     ],
     highlights: [
       "5-Layer AI System Architecture",
@@ -251,3 +252,106 @@ export const TRACK_STARTER_TOPICS: Record<"data" | "frontend" | "backend", Start
     }
   ]
 };
+
+
+export interface CuratedResource {
+  track: "ai" | "data" | "frontend" | "backend";
+  title: string;
+  url: string;
+  kind: "Docs" | "Course" | "Guide" | "Repo";
+  note: string;
+}
+
+export const CURATED_RESOURCES: CuratedResource[] = [
+  {
+    track: "ai",
+    title: "Google Gemini API Documentation",
+    url: "https://ai.google.dev/gemini-api/docs",
+    kind: "Docs",
+    note: "Official guides for Interactions API, structured outputs, embeddings, and tool calling."
+  },
+  {
+    track: "ai",
+    title: "Anthropic: Building Effective Agents",
+    url: "https://www.anthropic.com/engineering/building-effective-agents",
+    kind: "Guide",
+    note: "Practical patterns for choosing workflows vs. agents and avoiding unnecessary complexity."
+  },
+  {
+    track: "ai",
+    title: "Model Context Protocol (MCP) Docs",
+    url: "https://modelcontextprotocol.io/introduction",
+    kind: "Docs",
+    note: "Official specification and SDK tutorials for building MCP servers and clients."
+  },
+  {
+    track: "ai",
+    title: "Hamel Husain: Your AI Product Needs Evals",
+    url: "https://hamel.dev/blog/posts/evals/",
+    kind: "Guide",
+    note: "Field-tested guide to building practical LLM eval suites and error analysis workflows."
+  },
+  {
+    track: "data",
+    title: "DataTalksClub Data Engineering Zoomcamp",
+    url: "https://github.com/DataTalksClub/data-engineering-zoomcamp",
+    kind: "Course",
+    note: "Free hands-on course covering Docker, Postgres, warehouses, dbt, Spark, and Kafka."
+  },
+  {
+    track: "data",
+    title: "PostgreSQL Official Tutorial & Docs",
+    url: "https://www.postgresql.org/docs/current/tutorial.html",
+    kind: "Docs",
+    note: "Authoritative reference for SQL, indexes, transactions, and query planning."
+  },
+  {
+    track: "data",
+    title: "dbt Learn (Analytics Engineering)",
+    url: "https://courses.getdbt.com/",
+    kind: "Course",
+    note: "Free courses on dimensional modeling, SQL transformations, and data tests."
+  },
+  {
+    track: "frontend",
+    title: "React Official Documentation (react.dev)",
+    url: "https://react.dev/learn",
+    kind: "Docs",
+    note: "Modern mental models for components, state colocation, effects, and rendering."
+  },
+  {
+    track: "frontend",
+    title: "Next.js App Router Learn Course",
+    url: "https://nextjs.org/learn",
+    kind: "Course",
+    note: "Official interactive tutorial covering App Router, SSR/SSG, layouts, and API routes."
+  },
+  {
+    track: "frontend",
+    title: "MDN Web Docs & web.dev Performance",
+    url: "https://web.dev/learn/performance",
+    kind: "Guide",
+    note: "Deep dives on browser rendering, Core Web Vitals, accessibility, and web standards."
+  },
+  {
+    track: "backend",
+    title: "Roadmap.sh Backend Developer Guide",
+    url: "https://roadmap.sh/backend",
+    kind: "Guide",
+    note: "Structured map of APIs, databases, caching, auth, queues, and system design."
+  },
+  {
+    track: "backend",
+    title: "Use The Index, Luke! (SQL Indexing)",
+    url: "https://use-the-index-luke.com/",
+    kind: "Guide",
+    note: "Clear visual guide to how B-Tree database indexes and query plans work."
+  },
+  {
+    track: "backend",
+    title: "System Design Primer (GitHub)",
+    url: "https://github.com/donnemartin/system-design-primer",
+    kind: "Repo",
+    note: "Open-source reference for caching, load balancing, queues, and distributed systems."
+  }
+];

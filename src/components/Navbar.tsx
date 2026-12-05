@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SITE_META, TECHNOLOGY_TRACKS } from "@/data/tracks";
+import { useStudyTutor } from "./StudyTutorProvider";
 import { useTheme } from "./ThemeProvider";
 
 export function Navbar() {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
+  const { isOpen, toggleTutor } = useStudyTutor();
 
   const activeTrack =
     TECHNOLOGY_TRACKS.find(
@@ -48,6 +50,18 @@ export function Navbar() {
           </nav>
 
           <div className="header-right-controls">
+            {pathname !== "/ai/tutor" && (
+              <button
+                type="button"
+                className={`tutor-nav-btn ${isOpen ? "is-active" : ""}`}
+                onClick={toggleTutor}
+                aria-expanded={isOpen}
+              >
+                <span className="tutor-fab-dot" aria-hidden="true" />
+                <span>{isOpen ? "Hide Tutor" : "Study Tutor"}</span>
+              </button>
+            )}
+
             <button
               type="button"
               id="theme-toggle"
@@ -55,7 +69,9 @@ export function Navbar() {
               onClick={toggleTheme}
               aria-label="Toggle color theme"
               aria-pressed={theme === "dark"}
-              title={theme === "dark" ? "Switch to light paper theme" : "Switch to dark forest theme"}
+              title={
+                theme === "dark" ? "Switch to light paper theme" : "Switch to dark forest theme"
+              }
             >
               <svg className="icon-sun" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <circle cx="10" cy="10" r="3.5" stroke="currentColor" strokeWidth="1.6" />

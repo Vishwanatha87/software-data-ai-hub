@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
+import { StudyTutorDock } from "@/components/StudyTutorDock";
+import { StudyTutorProvider } from "@/components/StudyTutorProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import "./globals.css";
 
@@ -39,7 +41,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a href="#main-content" className="skip-link">
           Skip to content
         </a>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <StudyTutorProvider>
+            {children}
+            <StudyTutorDock />
+          </StudyTutorProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
