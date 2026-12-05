@@ -15,12 +15,16 @@ export default function HomePage() {
             {SITE_META.fullTitle}
           </div>
           <h1 className="editorial-title">
-            Clear, practical engineering guides across AI, Data, Frontend &amp; Backend.
+            Clear, practical engineering guides across AI, System Design, Data, Frontend &amp;
+            Backend.
           </h1>
           <p className="lead-copy">
-            Choose a technology track below. Each track splits mental models, glossaries, trade-off
-            matrices, and study roadmaps into focused subpages so you can learn one concept at a
-            time without visual clutter.
+            Choose a technology track below. Follow focused handbooks, inspect working code
+            mechanisms, or build a daily habit with the{" "}
+            <Link href="/system-design/tracker" className="inline-text-link">
+              30-Day System Design Tracker
+            </Link>
+            .
           </p>
         </section>
 

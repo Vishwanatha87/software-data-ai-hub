@@ -1,6 +1,12 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 import { GLOSSARY_TERMS, STUDY_PLAN } from "@/data/fieldGuide";
+import {
+  CAPSTONE_PROJECT,
+  FUNDAMENTALS_TOPICS,
+  HLD_MODULES,
+  LLD_MODULES
+} from "@/data/systemDesign";
 import { CURATED_RESOURCES, TRACK_STARTER_TOPICS } from "@/data/tracks";
 
 export const runtime = "nodejs";
@@ -64,15 +70,39 @@ const STOP_WORDS = new Set([
   "your"
 ]);
 
-const SHORT_DOMAIN_TOKENS = new Set(["ai", "db", "ml", "ui", "ux", "ci", "cd", "js", "ts"]);
+const SHORT_DOMAIN_TOKENS = new Set([
+  "ai",
+  "db",
+  "ml",
+  "ui",
+  "ux",
+  "ci",
+  "cd",
+  "js",
+  "ts",
+  "os",
+  "io"
+]);
 
 function hasWordMatch(haystack: string, token: string): boolean {
   const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return new RegExp(`\\b${escaped}\\b`, "i").test(haystack);
 }
 
+function scoreMatch(tokens: string[], title: string, body: string): number {
+  const titleLower = title.toLowerCase();
+  const bodyLower = body.toLowerCase();
+  let score = 0;
+  for (const tok of tokens) {
+    if (hasWordMatch(titleLower, tok)) score += 6;
+    else if (titleLower.includes(tok)) score += 3;
+    if (hasWordMatch(bodyLower, tok)) score += 2;
+  }
+  return score;
+}
+
 /**
- * Multi-track Mini-RAG retriever across AI Glossary, Data, Frontend, and Backend topics.
+ * Multi-track Mini-RAG retriever across AI Glossary, System Design, Data, Frontend, and Backend topics.
  * Returns at most `limit` tightly matched concise snippets to keep prompt tokens small and fast.
  */
 function retrieveStudyContext(query: string, limit = 2): RetrievedMatch[] {
@@ -85,47 +115,77 @@ function retrieveStudyContext(query: string, limit = 2): RetrievedMatch[] {
   const tokens = Array.from(new Set(rawTokens));
   if (tokens.length === 0) return [];
 
-  const candidates: RetrievedMatch[] = [];
+  const searchableEntries: Array<{
+    id: string;
+    label: string;
+    href: string;
+    title: string;
+    body: string;
+    contextText: string;
+  }> = [
+    ...GLOSSARY_TERMS.map((term) => ({
+      id: term.id,
+      label: term.name,
+      href: `/ai/glossary?term=${encodeURIComponent(term.id)}`,
+      title: term.name,
+      body: `${term.tldr} ${term.analogy} ${term.definition}`,
+      contextText: `[AI · ${term.name}] ${term.tldr} (Analogy: ${term.analogy})`
+    })),
+    ...(["data", "frontend", "backend"] as const).flatMap((trackId) =>
+      TRACK_STARTER_TOPICS[trackId].map((topic) => ({
+        id: `${trackId}-${topic.title}`,
+        label: `${trackId.toUpperCase()}: ${topic.title}`,
+        href: `/${trackId}`,
+        title: `${topic.title} ${topic.tag}`,
+        body: `${topic.summary} ${topic.analogy} ${topic.keyTakeaways.join(" ")}`,
+        contextText: `[${trackId.toUpperCase()} · ${topic.title}] ${topic.summary} (Analogy: ${topic.analogy})`
+      }))
+    ),
+    ...FUNDAMENTALS_TOPICS.map((item) => ({
+      id: `sd-fund-${item.id}`,
+      label: `SD Fundamentals: ${item.title}`,
+      href: `/system-design/fundamentals?topic=${encodeURIComponent(item.id)}`,
+      title: `${item.title} ${item.groupLabel}`,
+      body: `${item.tldr} ${item.analogy} ${item.howItWorks.join(" ")}`,
+      contextText: `[System Design · ${item.groupLabel} · ${item.title}] ${item.tldr} (Analogy: ${item.analogy})`
+    })),
+    ...LLD_MODULES.map((mod) => ({
+      id: `sd-lld-${mod.id}`,
+      label: `SD LLD: ${mod.title}`,
+      href: `/system-design/lld?module=${encodeURIComponent(mod.id)}`,
+      title: `${mod.title} ${mod.categoryLabel} lld`,
+      body: `${mod.problemStatement} ${mod.designInsights.join(" ")}`,
+      contextText: `[System Design · LLD · ${mod.title}] ${mod.problemStatement}`
+    })),
+    ...HLD_MODULES.map((mod) => ({
+      id: `sd-hld-${mod.id}`,
+      label: `SD HLD: ${mod.title}`,
+      href: `/system-design/hld?study=${encodeURIComponent(mod.id)}`,
+      title: `${mod.title} ${mod.kindLabel} hld`,
+      body: `${mod.summary} ${mod.analogy} ${mod.breaksAt10x.map((b) => b.bottleneck).join(" ")}`,
+      contextText: `[System Design · HLD · ${mod.title}] ${mod.summary} (Analogy: ${mod.analogy})`
+    })),
+    ...CAPSTONE_PROJECT.milestones.map((m) => ({
+      id: `sd-cap-${m.id}`,
+      label: `TinyLink Capstone: ${m.title}`,
+      href: `/system-design/capstone?milestone=${encodeURIComponent(m.id)}`,
+      title: `tinylink url shortener capstone ${m.title} ${m.phaseLabel}`,
+      body: `${m.goal} ${m.deliverables.join(" ")}`,
+      contextText: `[TinyLink Capstone · Step ${m.stepNumber}] ${m.goal}`
+    }))
+  ];
 
-  for (const term of GLOSSARY_TERMS) {
-    const titleLower = term.name.toLowerCase();
-    const bodyLower = `${term.tldr} ${term.analogy} ${term.definition}`.toLowerCase();
-    let score = 0;
-    for (const tok of tokens) {
-      if (hasWordMatch(titleLower, tok)) score += 6;
-      else if (titleLower.includes(tok)) score += 3;
-      if (hasWordMatch(bodyLower, tok)) score += 2;
-    }
+  const candidates: RetrievedMatch[] = [];
+  for (const entry of searchableEntries) {
+    const score = scoreMatch(tokens, entry.title, entry.body);
     if (score >= 4) {
       candidates.push({
-        id: term.id,
-        label: term.name,
-        href: `/ai/glossary?term=${encodeURIComponent(term.id)}`,
-        contextText: `[AI · ${term.name}] ${term.tldr} (Analogy: ${term.analogy})`,
+        id: entry.id,
+        label: entry.label,
+        href: entry.href,
+        contextText: entry.contextText,
         score
       });
-    }
-  }
-
-  for (const trackId of ["data", "frontend", "backend"] as const) {
-    for (const topic of TRACK_STARTER_TOPICS[trackId]) {
-      const titleLower = `${topic.title} ${topic.tag}`.toLowerCase();
-      const bodyLower = `${topic.summary} ${topic.analogy} ${topic.keyTakeaways.join(" ")}`.toLowerCase();
-      let score = 0;
-      for (const tok of tokens) {
-        if (hasWordMatch(titleLower, tok)) score += 6;
-        else if (titleLower.includes(tok)) score += 3;
-        if (hasWordMatch(bodyLower, tok)) score += 2;
-      }
-      if (score >= 4) {
-        candidates.push({
-          id: `${trackId}-${topic.title}`,
-          label: `${trackId.toUpperCase()}: ${topic.title}`,
-          href: `/${trackId}`,
-          contextText: `[${trackId.toUpperCase()} · ${topic.title}] ${topic.summary} (Analogy: ${topic.analogy})`,
-          score
-        });
-      }
     }
   }
 
@@ -133,12 +193,19 @@ function retrieveStudyContext(query: string, limit = 2): RetrievedMatch[] {
 }
 
 /**
- * Selects relevant online learning resources across AI, Data, Frontend, and Backend.
+ * Selects relevant online learning resources across AI, System Design, Data, Frontend, and Backend.
  */
 function findMatchingResources(query: string, limit = 5) {
   const q = query.toLowerCase();
-  const trackHints: Array<"ai" | "data" | "frontend" | "backend"> = [];
+  const trackHints: Array<"ai" | "system-design" | "data" | "frontend" | "backend"> = [];
   if (/(ai|llm|rag|agent|mcp|eval|prompt|vector|embedding)/.test(q)) trackHints.push("ai");
+  if (
+    /(system design|lld|hld|dns|tcp|http|sse|websocket|btree|mvcc|wal|locking|solid|strategy|lru|token bucket|rate limit|singleflight|consistent hash|outbox|tinylink|shortener|cap|sharding|replica|scheduler)/.test(
+      q
+    )
+  ) {
+    trackHints.push("system-design");
+  }
   if (/(data|sql|etl|cdc|pipeline|warehouse|olap|oltp|kafka|stream)/.test(q)) trackHints.push("data");
   if (/(front|react|next|css|ui|dom|ssr|csr|ssg|web)/.test(q)) trackHints.push("frontend");
   if (/(back|api|postgres|database|index|queue|worker|auth|server|system)/.test(q)) {

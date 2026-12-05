@@ -4,14 +4,14 @@ export interface TrackNavItem {
 }
 
 export interface TechnologyTrack {
-  id: "ai" | "data" | "frontend" | "backend";
+  id: "ai" | "system-design" | "data" | "frontend" | "backend";
   name: string;
   shortLabel: string;
   tagline: string;
   description: string;
   href: string;
   status: "Complete" | "Starter Track";
-  badgeColor: "teal" | "terracotta" | "ochre" | "slate";
+  badgeColor: "teal" | "terracotta" | "ochre" | "slate" | "indigo";
   subpages: TrackNavItem[];
   highlights: string[];
 }
@@ -54,6 +54,31 @@ export const TECHNOLOGY_TRACKS: TechnologyTrack[] = [
       "23 Core Terms with Code Snippets",
       "4 Decision Matrices",
       "6-Week Progress Tracker"
+    ]
+  },
+  {
+    id: "system-design",
+    name: "System Design",
+    shortLabel: "System Design",
+    tagline: "Fundamentals, LLD, HLD & 30-Day Daily Sprint",
+    description:
+      "A practical, daily-tracked engineering curriculum connecting Networking and DBMS internals to SOLID/LLD patterns, HLD case studies, and an end-to-end Capstone project.",
+    href: "/system-design",
+    status: "Complete",
+    badgeColor: "indigo",
+    subpages: [
+      { label: "Overview", href: "/system-design" },
+      { label: "Fundamentals", href: "/system-design/fundamentals" },
+      { label: "LLD & Code", href: "/system-design/lld" },
+      { label: "HLD & Cases", href: "/system-design/hld" },
+      { label: "30-Day Tracker", href: "/system-design/tracker" },
+      { label: "Capstone", href: "/system-design/capstone" }
+    ],
+    highlights: [
+      "Networking, DBMS & Concurrency Labs",
+      "Working TypeScript LLD & HLD Code",
+      "30-Day Daily Habit & Streak Tracker",
+      "TinyLink + Telemetry Capstone Project"
     ]
   },
   {
@@ -255,10 +280,10 @@ export const TRACK_STARTER_TOPICS: Record<"data" | "frontend" | "backend", Start
 
 
 export interface CuratedResource {
-  track: "ai" | "data" | "frontend" | "backend";
+  track: "ai" | "system-design" | "data" | "frontend" | "backend";
   title: string;
   url: string;
-  kind: "Docs" | "Course" | "Guide" | "Repo";
+  kind: "Docs" | "Course" | "Guide" | "Repo" | "Book";
   note: string;
 }
 
@@ -353,5 +378,19 @@ export const CURATED_RESOURCES: CuratedResource[] = [
     url: "https://github.com/donnemartin/system-design-primer",
     kind: "Repo",
     note: "Open-source reference for caching, load balancing, queues, and distributed systems."
+  },
+  {
+    track: "system-design",
+    title: "Designing Data-Intensive Applications (DDIA)",
+    url: "https://dataintensive.net/",
+    kind: "Book",
+    note: "The definitive practical reference for storage engines, replication, consensus, and streams."
+  },
+  {
+    track: "system-design",
+    title: "Refactoring.Guru: Design Patterns & SOLID",
+    url: "https://refactoring.guru/design-patterns",
+    kind: "Guide",
+    note: "Clear visual & code-driven guide to Strategy, Factory, State, Observer, and SOLID craft."
   }
 ];

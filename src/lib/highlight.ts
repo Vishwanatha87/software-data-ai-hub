@@ -12,7 +12,7 @@ export function tokenizeCode(rawCode: string, lang: string): HighlightSegment[] 
   const tokenPattern =
     lang === "json"
       ? /("(?:\\.|[^"\\])*")(\s*:)|("(?:\\.|[^"\\])*")|\b(true|false|null)\b|\b(-?\d+(?:\.\d+)?)\b/g
-      : /(#[^\n]*|\/\/[^\n]*|--[^\n]*)|("""[\s\S]*?"""|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|\b(from|import|def|class|return|if|else|elif|for|in|not|and|or|raise|with|as|assert|await|async|const|let|function|SELECT|FROM|WHERE|AND|ORDER|BY|LIMIT|AS|true|false|null|None|True|False)\b|\b(\d+(?:\.\d+)?)\b/g;
+      : /(#[^\n]*|\/\/[^\n]*|--[^\n]*)|("""[\s\S]*?"""|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|\b(from|import|export|def|class|interface|type|extends|implements|readonly|private|public|new|this|return|if|else|elif|for|while|in|not|and|or|raise|throw|try|catch|finally|with|as|assert|await|async|const|let|function|CREATE|TABLE|INDEX|CONCURRENTLY|INCLUDE|INSERT|INTO|VALUES|ON|CONFLICT|DO|NOTHING|UPDATE|SET|BEGIN|COMMIT|PRIMARY|KEY|UNIQUE|PARTITION|BY|RANGE|EXPLAIN|ANALYZE|SELECT|FROM|WHERE|AND|OR|ORDER|LIMIT|RETURNING|AS|FOR|SKIP|LOCKED|true|false|null|None|True|False)\b|\b(\d+(?:\.\d+)?)\b/g;
 
   const segments: HighlightSegment[] = [];
   let lastIndex = 0;

@@ -25,6 +25,7 @@ interface StudyTutorContextValue {
   error: string | null;
   interactionId: string | null;
   sendMessage: (rawText: string) => Promise<void>;
+  askTutor: (rawText: string) => void;
   resetChat: () => void;
 }
 
@@ -163,6 +164,11 @@ export function StudyTutorProvider({ children }: { children: ReactNode }) {
     setError(null);
   };
 
+  const askTutor = (rawText: string) => {
+    persistOpen(true);
+    void sendMessage(rawText);
+  };
+
   return (
     <StudyTutorContext.Provider
       value={{
@@ -175,6 +181,7 @@ export function StudyTutorProvider({ children }: { children: ReactNode }) {
         error,
         interactionId,
         sendMessage,
+        askTutor,
         resetChat
       }}
     >
