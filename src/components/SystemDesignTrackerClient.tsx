@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { SYSTEM_DESIGN_30_DAYS, type StudyPhase } from "@/data/systemDesign";
+import { SYSTEM_DESIGN_30_DAYS } from "@/data/systemDesign";
 import { useStudyTutor } from "./StudyTutorProvider";
 
 interface TrackerStorageState {
@@ -46,7 +46,7 @@ export function SystemDesignTrackerClient() {
   const [completedDays, setCompletedDays] = useState<number[]>([]);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [activeDates, setActiveDates] = useState<string[]>([]);
-  const [phaseFilter, setPhaseFilter] = useState<StudyPhase | "all" | "remaining">("all");
+  const [weekFilter, setWeekFilter] = useState<"all" | "remaining" | 1 | 2 | 3 | 4>("all");
   const [openNoteDay, setOpenNoteDay] = useState<number | null>(null);
 
   useEffect(() => {
@@ -113,11 +113,11 @@ export function SystemDesignTrackerClient() {
 
   const filteredDays = useMemo(() => {
     return SYSTEM_DESIGN_30_DAYS.filter((item) => {
-      if (phaseFilter === "remaining") return !completedSet.has(item.day);
-      if (phaseFilter === "all") return true;
-      return item.phase === phaseFilter;
+      if (weekFilter === "remaining") return !completedSet.has(item.day);
+      if (weekFilter === "all") return true;
+      return item.week === weekFilter;
     });
-  }, [phaseFilter, completedSet]);
+  }, [weekFilter, completedSet]);
 
   return (
     <div className="sd-stack-section">
@@ -173,21 +173,23 @@ export function SystemDesignTrackerClient() {
       </div>
 
       <div className="sd-filter-bar" role="tablist" aria-label="Filter study days">
-        {[
-          { id: "all", label: "All 30 Days" },
-          { id: "remaining", label: `Remaining (${30 - completedDays.length})` },
-          { id: "fundamentals", label: "Wk 1 · Fundamentals" },
-          { id: "lld", label: "Wk 2 · LLD & Code" },
-          { id: "hld", label: "Wk 3 · HLD & Cases" },
-          { id: "capstone", label: "Wk 4 · Capstone" }
-        ].map((tab) => (
+        {(
+          [
+            { id: "all", label: "All 30 Days" },
+            { id: "remaining", label: `Remaining (${30 - completedDays.length})` },
+            { id: 1, label: "Wk 1 · Phase 1 Foundations" },
+            { id: 2, label: "Wk 2 · Python LLD & Scaling" },
+            { id: 3, label: "Wk 3 · Distributed & Reliability" },
+            { id: 4, label: "Wk 4 · Cases & Capstone" }
+          ] as const
+        ).map((tab) => (
           <button
-            key={tab.id}
+            key={String(tab.id)}
             type="button"
             role="tab"
-            aria-selected={phaseFilter === tab.id}
-            className={`filter-pill ${phaseFilter === tab.id ? "is-active" : ""}`}
-            onClick={() => setPhaseFilter(tab.id as StudyPhase | "all" | "remaining")}
+            aria-selected={weekFilter === tab.id}
+            className={`filter-pill ${weekFilter === tab.id ? "is-active" : ""}`}
+            onClick={() => setWeekFilter(tab.id)}
           >
             {tab.label}
           </button>

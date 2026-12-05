@@ -200,7 +200,7 @@ function findMatchingResources(query: string, limit = 5) {
   const trackHints: Array<"ai" | "system-design" | "data" | "frontend" | "backend"> = [];
   if (/(ai|llm|rag|agent|mcp|eval|prompt|vector|embedding)/.test(q)) trackHints.push("ai");
   if (
-    /(system design|lld|hld|dns|tcp|http|sse|websocket|btree|mvcc|wal|locking|solid|strategy|lru|token bucket|rate limit|singleflight|consistent hash|outbox|tinylink|shortener|cap|sharding|replica|scheduler)/.test(
+    /(system design|lld|hld|dns|tcp|http|sse|websocket|btree|mvcc|wal|locking|solid|strategy|lru|token bucket|rate limit|singleflight|consistent hash|outbox|tinylink|shortener|cap|pacelc|raft|paxos|snowflake|circuit breaker|bulkhead|saga|2pc|cdc|crawler|uber|geohash|hls|dynamodb|quorum|graphql|grpc|jwt|oauth|sharding|replica|scheduler)/.test(
       q
     )
   ) {

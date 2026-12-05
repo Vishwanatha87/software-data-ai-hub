@@ -79,7 +79,8 @@ export function SystemDesignCapstoneClient({
           aria-expanded={mobileMenuOpen}
         >
           <span>
-            Capstone Step {active.stepNumber}/7 · {active.phaseLabel}
+            Capstone Step {active.stepNumber}/{CAPSTONE_PROJECT.milestones.length} ·{" "}
+            {active.phaseLabel}
           </span>
           <span>{mobileMenuOpen ? "Close ▲" : "Browse ▼"}</span>
         </button>
@@ -91,7 +92,9 @@ export function SystemDesignCapstoneClient({
       >
         <div className="sidebar-sticky">
           <div className="sidebar-group">
-            <div className="sidebar-group-label">TinyLink Capstone ({doneIds.length}/7)</div>
+            <div className="sidebar-group-label">
+              TinyLink Capstone ({doneIds.length}/{CAPSTONE_PROJECT.milestones.length})
+            </div>
             <ul className="sidebar-list">
               {CAPSTONE_PROJECT.milestones.map((m) => {
                 const isCurrent = m.id === active.id;
@@ -132,7 +135,8 @@ export function SystemDesignCapstoneClient({
         <article className="concept-article">
           <div className="article-meta-row">
             <span className="track-badge badge-indigo">
-              Milestone {active.stepNumber} of 7 · {active.dayRange}
+              Milestone {active.stepNumber} of {CAPSTONE_PROJECT.milestones.length} ·{" "}
+              {active.dayRange}
             </span>
             <label className="sd-milestone-check">
               <input

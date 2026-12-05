@@ -6,7 +6,7 @@ import { SystemDesignLldClient } from "@/components/SystemDesignLldClient";
 export const metadata: Metadata = {
   title: "Low-Level Design (LLD) & Patterns | Code · Data · AI",
   description:
-    "Practical SOLID principles, Strategy, Factory, State Machine, Observer, O(1) LRU Cache, and Locker Allocator implemented cleanly in TypeScript."
+    "Practical SOLID principles, Strategy, Factory, State Machine, Observer, O(1) LRU Cache, and Locker Allocator implemented cleanly in Python."
 };
 
 interface LldPageProps {

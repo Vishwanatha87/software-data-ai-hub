@@ -158,7 +158,7 @@ export function SystemDesignFundamentalsClient({
                   className={`sidebar-cat-pill ${activeGroup === g.id ? "is-active" : ""}`}
                   onClick={() => setActiveGroup(g.id)}
                 >
-                  {g.label.split(" ")[0]}
+                  {g.label.split(/[\s,&]+/)[0]}
                 </button>
               ))}
             </div>

@@ -60,25 +60,25 @@ export const TECHNOLOGY_TRACKS: TechnologyTrack[] = [
     id: "system-design",
     name: "System Design",
     shortLabel: "System Design",
-    tagline: "Fundamentals, LLD, HLD & 30-Day Daily Sprint",
+    tagline: "Foundations, Scaling, Distributed Systems & Python",
     description:
-      "A practical, daily-tracked engineering curriculum connecting Networking and DBMS internals to SOLID/LLD patterns, HLD case studies, and an end-to-end Capstone project.",
+      "A 4-phase practical curriculum taking you from Networking, APIs & SQL fundamentals to Python LLD, HLD scaling blocks, distributed reliability, and TinyLink Capstone.",
     href: "/system-design",
     status: "Complete",
     badgeColor: "indigo",
     subpages: [
       { label: "Overview", href: "/system-design" },
       { label: "Fundamentals", href: "/system-design/fundamentals" },
-      { label: "LLD & Code", href: "/system-design/lld" },
-      { label: "HLD & Cases", href: "/system-design/hld" },
+      { label: "LLD (Python)", href: "/system-design/lld" },
+      { label: "HLD & Theory", href: "/system-design/hld" },
       { label: "30-Day Tracker", href: "/system-design/tracker" },
       { label: "Capstone", href: "/system-design/capstone" }
     ],
     highlights: [
-      "Networking, DBMS & Concurrency Labs",
-      "Working TypeScript LLD & HLD Code",
-      "30-Day Daily Habit & Streak Tracker",
-      "TinyLink + Telemetry Capstone Project"
+      "Phase 1 Networking, APIs, Auth & DBMS",
+      "Working Python & SQL Code Examples",
+      "Distributed Theory + 5-Step Framework",
+      "30-Day Tracker + TinyLink Capstone"
     ]
   },
   {

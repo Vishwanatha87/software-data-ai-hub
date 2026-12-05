@@ -42,8 +42,9 @@ export function SystemDesignHldClient({ initialStudyId = null }: SystemDesignHld
 
   const grouped = useMemo(() => {
     const groups: Array<{ kind: HldKind; label: string }> = [
-      { kind: "building-block", label: "Core Building Blocks" },
-      { kind: "case-study", label: "Real-World Case Studies" }
+      { kind: "scaling-block", label: "Phase 2 · Scaling Building Blocks" },
+      { kind: "distributed-reliability", label: "Phase 3 · Distributed Systems" },
+      { kind: "case-study", label: "Phase 4 · Framework & Case Studies" }
     ];
     return groups
       .map((g) => ({
@@ -136,11 +137,20 @@ export function SystemDesignHldClient({ initialStudyId = null }: SystemDesignHld
               <button
                 type="button"
                 role="tab"
-                aria-selected={kindFilter === "building-block"}
-                className={`sidebar-cat-pill ${kindFilter === "building-block" ? "is-active" : ""}`}
-                onClick={() => setKindFilter("building-block")}
+                aria-selected={kindFilter === "scaling-block"}
+                className={`sidebar-cat-pill ${kindFilter === "scaling-block" ? "is-active" : ""}`}
+                onClick={() => setKindFilter("scaling-block")}
               >
-                Blocks
+                Scaling
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={kindFilter === "distributed-reliability"}
+                className={`sidebar-cat-pill ${kindFilter === "distributed-reliability" ? "is-active" : ""}`}
+                onClick={() => setKindFilter("distributed-reliability")}
+              >
+                Theory
               </button>
               <button
                 type="button"
@@ -216,6 +226,9 @@ export function SystemDesignHldClient({ initialStudyId = null }: SystemDesignHld
           <article className="concept-article">
             <div className="article-meta-row">
               <span className="track-badge badge-indigo">{activeStudy.kindLabel}</span>
+              {activeStudy.level && (
+                <span className="sd-time-pill">{activeStudy.level}</span>
+              )}
               <span className="article-index-meta">
                 Blueprint {activeIdx + 1} of {visible.length}
               </span>

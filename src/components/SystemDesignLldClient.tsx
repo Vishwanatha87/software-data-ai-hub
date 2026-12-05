@@ -238,7 +238,7 @@ export function SystemDesignLldClient({ initialModuleId = null }: SystemDesignLl
             </div>
 
             <section className="article-section">
-              <h2 className="article-h2">Working TypeScript Implementation</h2>
+              <h2 className="article-h2">Working Python Implementation</h2>
               <CodeBlock
                 title={activeModule.codeTitle}
                 language={activeModule.codeLanguage}

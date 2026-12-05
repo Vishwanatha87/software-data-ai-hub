@@ -13,45 +13,45 @@ import {
 export const metadata: Metadata = {
   title: "System Design Track | Code · Data · AI",
   description:
-    "Learn system design practically across Networking, DBMS internals, LLD patterns, HLD case studies, a 30-day daily habit tracker, and the TinyLink Capstone."
+    "Progress from single-server Networking, APIs & DBMS fundamentals to Python LLD patterns, HLD scaling blocks, distributed reliability, case studies, and TinyLink Capstone."
 };
 
 const STAGES = [
   {
     num: "01",
-    title: "CS Fundamentals",
-    subtitle: "Networking, DBMS & Concurrency",
-    desc: `${FUNDAMENTALS_TOPICS.length} practical lessons with real latencies, Postgres EXPLAIN SQL, MVCC locking, and HTTP/SSE/WebSocket code.`,
-    analogy: "Know how pipes, indexes, and locks work before drawing boxes.",
+    title: "Phase 1 · Foundations & Prerequisites",
+    subtitle: "Networking, APIs, DBMS & Core Metrics",
+    desc: `${FUNDAMENTALS_TOPICS.length} lessons including the "Type a URL into a Browser" milestone, REST/GraphQL/gRPC, JWT/OAuth2, B+ Tree vs Hash indexes, ACID/MVCC & Availability Nines.`,
+    analogy: "Master single-machine communication and storage before scaling out.",
     href: "/system-design/fundamentals",
     cta: `${FUNDAMENTALS_TOPICS.length} lessons`
   },
   {
     num: "02",
-    title: "LLD & Code Craft",
-    subtitle: "SOLID, Patterns & Machine Coding",
-    desc: `${LLD_MODULES.length} runnable TypeScript modules covering Dependency Inversion, Strategy + Factory, State Machine, LRU Cache, and Locker Allocation.`,
-    analogy: "Turn vague class diagrams into modular, unit-testable code.",
+    title: "Phase 2 · Python LLD & Clean Code",
+    subtitle: "SOLID, Patterns & Machine Coding in Python",
+    desc: `${LLD_MODULES.length} runnable Python 3 modules covering Protocols (Dependency Inversion), Strategy + Factory, State Machine, thread-safe O(1) LRU Cache, and Locker Allocation.`,
+    analogy: "Turn vague class diagrams into clean, unit-testable Python modules.",
     href: "/system-design/lld",
-    cta: `${LLD_MODULES.length} modules`
+    cta: `${LLD_MODULES.length} Python modules`
   },
   {
     num: "03",
-    title: "HLD & Case Studies",
-    subtitle: "Building Blocks & 10x Trade-Offs",
-    desc: `${HLD_MODULES.length} building blocks and real case studies—Rate Limiter, Singleflight, Consistent Hashing, Chat, News Feed, and Job Scheduler.`,
-    analogy: "Combine math estimation, schemas, and bottlenecks at 10x traffic.",
+    title: "Phases 3 & 4 · Scaling, Distributed Theory & Cases",
+    subtitle: "5-Step Framework + Beginner/Intermediate/Advanced",
+    desc: `${HLD_MODULES.length} blueprints spanning Load Balancers, Caching/CDNs, Sharding, CAP/PACELC, Raft/Snowflake IDs, Circuit Breakers, plus Chat, News Feed, Crawler, Video & Uber.`,
+    analogy: "Combine the 5-step interview script with Python code and 10x failure fixes.",
     href: "/system-design/hld",
     cta: `${HLD_MODULES.length} blueprints`
   },
   {
     num: "04",
-    title: "Capstone Project",
-    subtitle: "TinyLink + Real-Time Click Telemetry",
-    desc: `${CAPSTONE_PROJECT.milestones.length} sequential build milestones tying HTTP redirects, Postgres partitioning, Redis stampede shields, and async analytics into one system.`,
-    analogy: "Synthesize every layer into one portfolio-ready build.",
+    title: "Capstone · TinyLink + Click Telemetry",
+    subtitle: "End-to-End Python + PostgreSQL Build",
+    desc: `${CAPSTONE_PROJECT.milestones.length} sequential milestones unifying HTTP 302 redirects, Postgres partitioning, Base62 Python LLD, Redis Singleflight, Token Buckets, and async click batching.`,
+    analogy: "Synthesize every phase into one portfolio-ready build.",
     href: "/system-design/capstone",
-    cta: "7 milestones"
+    cta: `${CAPSTONE_PROJECT.milestones.length} milestones`
   }
 ];
 
@@ -65,14 +65,14 @@ export default function SystemDesignHubPage() {
           <div className="page-intro">
             <div className="kicker">
               <span className="kicker-dot" aria-hidden="true" />
-              System Design · Practical 30-Day Curriculum
+              System Design · 4-Phase Roadmap + 30-Day Tracker
             </div>
             <h1 className="editorial-title">
-              From Networking &amp; DBMS Fundamentals to HLD, Code &amp; Capstone
+              From Single-Server Foundations to Fault-Tolerant Systems in Python
             </h1>
             <p className="lead-copy">
-              Built to solve three problems: curated resources (no 40-tab overwhelm), runnable
-              code + real SQL schemas instead of hand-wavy boxes, and a{" "}
+              Structured around a progressive 4-phase roadmap—pairing curated resources, runnable{" "}
+              <strong>Python + SQL</strong> code, the repeatable 5-step design framework, and a{" "}
               <strong>{SYSTEM_DESIGN_30_DAYS.length}-day daily habit tracker</strong>.
             </p>
           </div>
@@ -81,12 +81,12 @@ export default function SystemDesignHubPage() {
               Start 30-Day Tracker &rarr;
             </Link>
             <Link href="/system-design/capstone" className="btn-secondary">
-              View Capstone Project
+              View TinyLink Capstone
             </Link>
           </div>
         </section>
 
-        <section className="stack-list" aria-label="4-stage system design progression">
+        <section className="stack-list" aria-label="4-phase system design progression">
           {STAGES.map((stage) => (
             <Link key={stage.num} href={stage.href} className="stack-row-card">
               <div className="stack-row-head">
