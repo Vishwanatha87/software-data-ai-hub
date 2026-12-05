@@ -1,30 +1,40 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import "./globals.css";
 
-const inter = Inter({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-sans",
+  display: "swap"
+});
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  variable: "--font-serif",
   display: "swap"
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
+  variable: "--font-mono",
   display: "swap"
 });
 
 export const metadata: Metadata = {
-  title: "AI Engineering Field Guide & Study Roadmap",
+  title: "Code · Data · AI — Software, Data & AI Learning Hub",
   description:
-    "Interactive AI Engineering Field Guide & 6-Week Study Roadmap for software engineers transitioning into AI engineering."
+    "Reader-friendly engineering handbooks, mental models, and study roadmaps across AI, Data, Frontend, and Backend engineering."
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html
+      lang="en"
+      data-theme="light"
+      className={`${jakarta.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
+    >
       <body>
         <a href="#main-content" className="skip-link">
           Skip to content

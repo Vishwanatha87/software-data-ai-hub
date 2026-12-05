@@ -2,144 +2,52 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
-import { CATEGORIES, GLOSSARY_TERMS, type CategoryId } from "@/data/fieldGuide";
+import { SITE_META, TECHNOLOGY_TRACKS } from "@/data/tracks";
 import { useTheme } from "./ThemeProvider";
 
-interface NavbarProps {
-  searchQuery?: string;
-  onSearchChange?: (q: string) => void;
-  activeCategory?: CategoryId;
-  activeLayerId?: string | null;
-  onSelectCategory?: (id: CategoryId) => void;
-  roadmapPct?: number;
-}
-
-export function Navbar({
-  searchQuery = "",
-  onSearchChange,
-  activeCategory = "all",
-  activeLayerId = null,
-  onSelectCategory,
-  roadmapPct = 0
-}: NavbarProps) {
+export function Navbar() {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const showInteractiveFilters = pathname === "/" && Boolean(onSearchChange && onSelectCategory);
 
-  useEffect(() => {
-    if (!showInteractiveFilters || !onSearchChange) return;
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && document.activeElement === searchInputRef.current && searchQuery) {
-        onSearchChange("");
-        return;
-      }
-
-      if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        const active = document.activeElement as HTMLElement | null;
-        const tag = active?.tagName;
-        const isEditable =
-          tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || active?.isContentEditable;
-        if (!isEditable) {
-          e.preventDefault();
-          searchInputRef.current?.focus();
-          searchInputRef.current?.select();
-        }
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [showInteractiveFilters, onSearchChange, searchQuery]);
+  const activeTrack =
+    TECHNOLOGY_TRACKS.find(
+      (track) => pathname === track.href || pathname.startsWith(`${track.href}/`)
+    ) ?? null;
 
   return (
     <header className="site-header" id="top">
       <div className="header-inner app-container">
         <div className="header-top-row">
-          <Link href="/" className="brand" aria-label="AI Engineering Field Guide home">
+          <Link href="/" className="brand" aria-label={SITE_META.fullTitle}>
             <span className="brand-mark" aria-hidden="true">
-              AI
+              CDA
             </span>
             <span className="brand-text">
-              <span className="brand-title">AI Engineering Field Guide</span>
-              <span className="brand-sub">Next.js App Router · Docs &amp; Roadmap</span>
+              <span className="brand-title">{SITE_META.brandName}</span>
+              <span className="brand-sub">{SITE_META.fullTitle}</span>
             </span>
           </Link>
 
-          <nav className="quick-nav" aria-label="Primary navigation">
-            <Link href="/" className={`nav-link ${pathname === "/" ? "is-active" : ""}`}>
-              Field Guide
+          <nav className="track-tabs" aria-label="Technology tracks">
+            <Link href="/" className={`track-tab ${pathname === "/" ? "is-active" : ""}`}>
+              Overview
             </Link>
-            <Link
-              href="/cheatsheet"
-              className={`nav-link ${pathname === "/cheatsheet" ? "is-active" : ""}`}
-            >
-              Cheat Sheet
-            </Link>
-            {pathname === "/" && (
-              <>
-                <a href="#architecture" className="nav-link">
-                  Stack
-                </a>
-                <a href="#glossary" className="nav-link">
-                  Glossary
-                </a>
-                <a href="#compare" className="nav-link">
-                  Compare
-                </a>
-                <a href="#roadmap" className="nav-link">
-                  Roadmap
-                </a>
-              </>
-            )}
+            {TECHNOLOGY_TRACKS.map((track) => {
+              const isActive =
+                pathname === track.href || pathname.startsWith(`${track.href}/`);
+              return (
+                <Link
+                  key={track.id}
+                  href={track.href}
+                  className={`track-tab ${isActive ? "is-active" : ""}`}
+                >
+                  {track.shortLabel}
+                </Link>
+              );
+            })}
           </nav>
 
-          <div className="header-actions">
-            {showInteractiveFilters && onSearchChange && (
-              <div className="search-wrap">
-                <svg className="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                  <path
-                    d="M9 15.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Zm7.5 1-3.6-3.6"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <input
-                  ref={searchInputRef}
-                  type="search"
-                  id="search-input"
-                  className="search-input"
-                  value={searchQuery}
-                  onChange={(e) => onSearchChange(e.target.value)}
-                  placeholder="Search terms, analogies, code..."
-                  aria-label="Search AI engineering glossary"
-                  autoComplete="off"
-                  spellCheck={false}
-                />
-                {!searchQuery ? (
-                  <kbd className="search-kbd" title="Press / to focus">
-                    /
-                  </kbd>
-                ) : (
-                  <button
-                    type="button"
-                    className="search-clear"
-                    aria-label="Clear search"
-                    onClick={() => {
-                      onSearchChange("");
-                      searchInputRef.current?.focus();
-                    }}
-                  >
-                    &times;
-                  </button>
-                )}
-              </div>
-            )}
-
+          <div className="header-right-controls">
             <button
               type="button"
               id="theme-toggle"
@@ -147,7 +55,7 @@ export function Navbar({
               onClick={toggleTheme}
               aria-label="Toggle color theme"
               aria-pressed={theme === "dark"}
-              title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+              title={theme === "dark" ? "Switch to light paper theme" : "Switch to dark forest theme"}
             >
               <svg className="icon-sun" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <circle cx="10" cy="10" r="3.5" stroke="currentColor" strokeWidth="1.6" />
@@ -171,34 +79,23 @@ export function Navbar({
           </div>
         </div>
 
-        {showInteractiveFilters && onSelectCategory && (
-          <div className="header-filter-row">
-            <div className="category-pills" role="tablist" aria-label="Filter glossary by category">
-              {CATEGORIES.map((cat) => {
-                const isActive = activeCategory === cat.id && !activeLayerId;
-                const count =
-                  cat.id === "all"
-                    ? GLOSSARY_TERMS.length
-                    : GLOSSARY_TERMS.filter((t) => t.category === cat.id).length;
-
+        {activeTrack && activeTrack.subpages.length > 1 && (
+          <div className="subnav-strip">
+            <nav className="subnav-links" aria-label={`${activeTrack.name} sections`}>
+              {activeTrack.subpages.map((sub) => {
+                const isSubActive = pathname === sub.href;
                 return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    className={`pill-btn ${isActive ? "is-active" : ""}`}
-                    onClick={() => onSelectCategory(cat.id)}
-                    role="tab"
-                    aria-selected={isActive}
+                  <Link
+                    key={sub.href}
+                    href={sub.href}
+                    className={`subnav-link ${isSubActive ? "is-active" : ""}`}
                   >
-                    {cat.label} ({count})
-                  </button>
+                    {sub.label}
+                  </Link>
                 );
               })}
-            </div>
-            <div className="header-status-meta">
-              <span className="meta-pill">{GLOSSARY_TERMS.length} concepts</span>
-              <span className="meta-pill meta-pill-accent">{roadmapPct}% Roadmap</span>
-            </div>
+            </nav>
+            <span className="meta-pill">{activeTrack.name}</span>
           </div>
         )}
       </div>
