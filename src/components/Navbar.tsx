@@ -18,7 +18,7 @@ export function Navbar() {
             </span>
             <span className="brand-text">
               <span className="brand-title">CDA Hub</span>
-              <span className="brand-sub">AI Engineering Learning Path</span>
+              <span className="brand-sub">AI for Software Engineers</span>
             </span>
           </Link>
 

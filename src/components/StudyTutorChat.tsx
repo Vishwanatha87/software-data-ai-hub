@@ -6,10 +6,10 @@ import { CodeBlock } from "./CodeBlock";
 import { useStudyTutor } from "./StudyTutorProvider";
 
 const STARTER_PROMPTS = [
-  "Explain Self-Attention & KV Caching simply",
-  "How do Hybrid Search (BM25 + Dense) and Reranking work?",
-  "When should I choose a Workflow vs. an AI Agent?",
-  "How do I build a 40-case RAG evaluation suite?"
+  "Explain Context Windows & KV Cache for backend engineers",
+  "How do I structure Pydantic/Zod Structured Outputs + Streaming?",
+  "How do Hybrid Search (BM25 + Dense) and ACL filters work in RAG?",
+  "What belongs in AGENTS.md / .cursorrules for AI coding tools?"
 ];
 
 function renderInlineMarkdown(text: string): ReactNode[] {

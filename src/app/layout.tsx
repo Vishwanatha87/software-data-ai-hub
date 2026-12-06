@@ -25,9 +25,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CDA Hub — AI Engineering Learning Path",
+  title: "CDA Hub — AI for Software Engineers",
   description:
-    "A single, structured AI engineering learning path covering ML foundations, Transformers, LLM engineering, RAG, Agents, MCP, and Production Evals."
+    "Understand AI. Build with AI. Engineer AI-powered applications—covering LLM APIs, RAG, Agents, AI Coding Tools, Production Guardrails, and 5 Hands-On Projects."
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

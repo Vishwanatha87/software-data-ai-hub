@@ -1,30 +1,26 @@
-# CDA Hub — AI Engineering Learning Path
+# CDA Hub — AI for Software Engineers
+
+**Understand AI. Build with AI. Engineer AI-powered applications.**
 
 **Live Platform:** [https://www.cdahub.click/](https://www.cdahub.click/)
 
-**CDA Hub** is a focused, visual, and interactive **AI Engineering** learning workspace built with Next.js App Router, React, TypeScript, and the Gemini Interactions API. It uses a single unified sidebar-and-reader layout with **6 Main Lessons** and **26 Sub-lessons**—no separate glossaries, scattered roadmaps, or cluttered multi-track tabs.
+CDA Hub is a practical learning platform teaching software engineers the AI concepts, LLM APIs, application patterns, RAG pipelines, agentic workflows, AI coding tools, and production guardrails needed to ship reliable AI-powered software.
 
 ---
 
-## Curriculum Structure
+## Curriculum Structure (`00`–`08`)
 
-| Main Lesson | Sub-lessons |
+| Module | Focus |
 | --- | --- |
-| **01. AI & ML Foundations** | AI vs. ML vs. Deep Learning · Supervised, Unsupervised & Model Evaluation · Neural Networks & Backpropagation · Training vs. Inference |
-| **02. Deep Learning & Transformers** | Tokenization & Token Economics · Embeddings & Vector Space · Attention, Self-Attention & Transformers · How LLMs Generate Responses |
-| **03. LLM Engineering** | Choosing Models · Prompt Engineering & System Prompts · Context Windows & Context Engineering · Function Calling & Tool Use · Structured Outputs & Streaming |
-| **04. RAG & Knowledge Systems** | Document Ingestion & Chunking · Vector Databases, HNSW & ACLs · End-to-End RAG Architecture · Hybrid Search (BM25 + Dense) & Reranking · Advanced, Agentic & Graph RAG |
-| **05. AI Agents & Orchestration** | AI Workflows vs. Autonomous Agents · Agent Memory & Planning · Model Context Protocol (MCP) · Multi-Agent Systems · Human-in-the-Loop (HITL) |
-| **06. Production AI & MLOps** | Fine-Tuning & LoRA · AI Evaluations & Hallucinations · Guardrails & AI Security · Tracing, Observability & Cost Optimization |
-
----
-
-## Features
-
-- **Unified Sidebar & Lesson Reader:** Hierarchical Main Lessons & Sub-lessons, keyboard-searchable (`/`), progress bar (`cdahub:ai-completed-v1`), Prev/Next navigation, and deep-linkable URLs (`/?lesson=rag-pipeline`).
-- **Visual Explanations:** Theme-synced **Mermaid** diagrams (`mermaid`), clickable **React Flow** architecture topologies (`@xyflow/react`), and playable **Step-by-Step Animated Flows**.
-- **Interactive Learning Tools:** Inline syntax-highlighted code blocks with Copy, side-by-side comparison tables inside relevant lessons, Knowledge Check quizzes, and Light/Dark theme support.
-- **AI Study Tutor (`POST /api/chat`):** Collapsible right-side tutor drawer powered by `@google/genai` (`gemini-3.5-flash-lite`) grounded directly on the curriculum lessons.
+| **00. Start Here · Roadmap** | 4-stage journey (*Learn → Build → Develop → Ship*), clickable dependency map & 5 build projects |
+| **01. AI Fundamentals for Developers** | AI/ML/DL/GenAI, how LLMs work conceptually, tokens, context windows, training vs. inference, conceptual Transformers, embeddings & popular models |
+| **02. Working with LLM APIs** | OpenAI/Anthropic/Gemini SDKs, message roles, prompting, context engineering, temperature, streaming, structured outputs, tool calling & pricing |
+| **03. Building AI-Powered Applications** | Full-stack AI architecture, chatbots & memory, backend/DB integration, file processing, search/extraction, streaming UI, retries & async jobs |
+| **04. RAG & Knowledge-Based Applications** | RAG fundamentals, document parsing, chunking strategies, vector DBs, ACL metadata filtering, hybrid search & reranking, advanced RAG & evals |
+| **05. AI Agents & Automation** | Workflows vs. agents, execution loops, planning, memory/state, frameworks vs. direct SDKs, MCP, HITL approvals & multi-agent evals |
+| **06. AI Coding Tools & Productivity** *(Parallel Track)* | Copilot, Cursor, Claude Code, Codex, Gemini CLI, `AGENTS.md`/rules, codegen/refactoring, debugging/testing, agentic workflows, MCP dev tools & AI SDLC |
+| **07. Production AI & Security** | Model routing & practical fine-tuning overview, semantic caching, cost/latency tuning, prompt injection & privacy, guardrails, CI evals & OTel tracing |
+| **08. Hands-On Build Projects** | 5 practical capstones: AI Chat App · Chat with Your Documents · AI Agent with Approval · AI Developer Assistant · Production AI Application |
 
 ---
 
@@ -34,13 +30,13 @@
 npm install
 ```
 
-Optional for Study Tutor in `.env.local`:
+Optional for the streaming Study Tutor (`POST /api/chat`) in `.env.local`:
 
 ```env
 GEMINI_API_KEY=your_google_ai_studio_api_key
 ```
 
-Run locally or build for production:
+Run locally or verify build:
 
 ```bash
 npm run dev

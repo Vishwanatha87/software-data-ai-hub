@@ -92,6 +92,8 @@ export interface SubLesson {
   id: string;
   title: string;
   estimatedMinutes: number;
+  badge?: "Start Here" | "Parallel" | "Beginner" | "Intermediate" | "Advanced";
+  roadmapOverview?: boolean;
   tldr: string;
   overview: string;
   whyItMatters: string;
@@ -99,7 +101,7 @@ export interface SubLesson {
   diagrams: DiagramSpec[];
   internalWorking: string[];
   codeTitle?: string;
-  codeLanguage?: "python" | "typescript" | "sql" | "json";
+  codeLanguage?: "python" | "typescript" | "sql" | "json" | "bash";
   code?: string;
   practicalScenario: string;
   comparison?: LessonComparison;
@@ -114,5 +116,6 @@ export interface MainLesson {
   number: string;
   title: string;
   subtitle: string;
+  badge?: "Parallel Track" | "Projects";
   sublessons: SubLesson[];
 }
