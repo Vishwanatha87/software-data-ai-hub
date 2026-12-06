@@ -1,20 +1,21 @@
 import Link from "next/link";
-import { SITE_META, TECHNOLOGY_TRACKS } from "@/data/tracks";
+import { DOMAINS } from "@/data/curriculum";
+import { SITE_META } from "@/data/tracks";
 
 export function Footer() {
   return (
     <footer className="site-footer">
       <div className="app-container footer-inner">
         <p>
-          <strong>{SITE_META.brandName}</strong> · {SITE_META.fullTitle}
+          <strong>CDA Hub</strong> · {SITE_META.fullTitle}
         </p>
         <div className="footer-links">
           <Link href="/" className="footer-top-link">
-            Overview
+            Dashboard
           </Link>
-          {TECHNOLOGY_TRACKS.map((track) => (
-            <Link key={track.id} href={track.href} className="footer-top-link">
-              {track.shortLabel}
+          {DOMAINS.map((domain) => (
+            <Link key={domain.id} href={domain.href} className="footer-top-link">
+              {domain.number}. {domain.shortLabel}
             </Link>
           ))}
           <a href="#top" className="footer-top-link">

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
+import { LearningProgressProvider } from "@/components/LearningProgressProvider";
 import { StudyTutorDock } from "@/components/StudyTutorDock";
 import { StudyTutorProvider } from "@/components/StudyTutorProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -25,9 +26,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Code · Data · AI — Software, Data & AI Learning Hub",
+  title: "CDA Hub — Software, Data, System Design & AI Engineering Platform",
   description:
-    "Reader-friendly engineering handbooks, mental models, and study roadmaps across AI, Data, Frontend, and Backend engineering."
+    "Structured, visual, dependency-driven engineering learning platform across Foundations, Core Engineering, System Design, AI Engineering, and Practical Projects."
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -42,10 +43,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         <ThemeProvider>
-          <StudyTutorProvider>
-            {children}
-            <StudyTutorDock />
-          </StudyTutorProvider>
+          <LearningProgressProvider>
+            <StudyTutorProvider>
+              {children}
+              <StudyTutorDock />
+            </StudyTutorProvider>
+          </LearningProgressProvider>
         </ThemeProvider>
       </body>
     </html>

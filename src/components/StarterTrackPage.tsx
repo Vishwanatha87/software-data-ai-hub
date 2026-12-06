@@ -58,18 +58,21 @@ export function StarterTrackPage({ track, topics }: StarterTrackPageProps) {
         <section className="filter-toolbar">
           <div className="filter-top-row">
             <div>
-              <strong>Want to expand the {track.shortLabel} track?</strong>
+              <strong>Want to explore the full {track.shortLabel} curriculum?</strong>
               <p className="module-detail" style={{ margin: "0.2rem 0 0" }}>
-                Add subpages under <code>src/app/{track.id}/&lt;subpage&gt;/page.tsx</code> and
-                register them in <code>src/data/tracks.ts</code>.
+                These core pillars are now integrated into Domains 01 &amp; 02 with visual
+                diagrams, prerequisites, and knowledge checks.
               </p>
             </div>
             <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
-              <Link href="/ai" className="btn-primary">
-                Explore AI Track &rarr;
+              <Link
+                href={track.id === "frontend" ? "/foundations" : "/core-engineering"}
+                className="btn-primary"
+              >
+                Open {track.id === "frontend" ? "Foundations" : "Core Engineering"} &rarr;
               </Link>
               <Link href="/" className="btn-secondary">
-                All Tracks
+                Dashboard
               </Link>
             </div>
           </div>

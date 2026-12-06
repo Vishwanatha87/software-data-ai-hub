@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
+import { CURRICULUM_NODES, DOMAIN_MAP } from "@/data/curriculum";
 import { GLOSSARY_TERMS, STUDY_PLAN } from "@/data/fieldGuide";
 import {
   CAPSTONE_PROJECT,
@@ -123,6 +124,17 @@ function retrieveStudyContext(query: string, limit = 2): RetrievedMatch[] {
     body: string;
     contextText: string;
   }> = [
+    ...CURRICULUM_NODES.filter((n) => n.status === "implemented").map((node) => {
+      const domain = DOMAIN_MAP[node.primaryDomainId];
+      return {
+        id: `lesson-${node.id}`,
+        label: `${domain.number}. ${domain.shortLabel}: ${node.title}`,
+        href: `/learn/${node.id}`,
+        title: `${node.title} ${node.tags.join(" ")} ${domain.name}`,
+        body: `${node.summary} ${node.whyImportant}`,
+        contextText: `[${domain.name} · ${node.title}] ${node.summary} (Why it matters: ${node.whyImportant})`
+      };
+    }),
     ...GLOSSARY_TERMS.map((term) => ({
       id: term.id,
       label: term.name,
@@ -294,8 +306,8 @@ export async function POST(req: Request) {
       : "No exact site note matched; answer from your engineering knowledge.";
 
   const systemInstruction = [
-    "You are the Study Tutor for Code · Data · AI, helping software engineers learn AI, Data Engineering, Frontend, and Backend topics.",
-    "Answer directly using both <handbook_context> and your broader software/AI/data engineering knowledge.",
+    "You are the Study Tutor for CDA Hub (Code · Data · AI), helping engineers learn Foundations, Core Engineering, System Design, AI Engineering, and Practical Projects.",
+    "Answer directly using both <handbook_context> and your broader software/system-design/AI/data engineering knowledge.",
     "Use crisp Markdown: short ### headings, concise bullet points, bold key terms, and brief code blocks when helpful.",
     "When the user asks for courses, docs, or study resources (or when helpful), include 2–3 relevant Markdown links [Title](url) from <curated_resources> or official docs.",
     "Keep explanations beginner-friendly, practical, and scannable.",

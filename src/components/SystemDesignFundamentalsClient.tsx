@@ -8,6 +8,7 @@ import {
   type FundamentalGroup,
   type FundamentalTopic
 } from "@/data/systemDesign";
+import { getCanonicalLessonHrefFromLegacy } from "@/lib/legacyLessonLinks";
 import { CodeBlock } from "./CodeBlock";
 import { useStudyTutor } from "./StudyTutorProvider";
 
@@ -232,6 +233,14 @@ export function SystemDesignFundamentalsClient({
               <Link href="/system-design/tracker" className="layer-crumb-link">
                 Open 30-Day Tracker &rarr;
               </Link>
+              {(() => {
+                const fullHref = getCanonicalLessonHrefFromLegacy("sd-fund", activeTopic.id);
+                return fullHref ? (
+                  <Link href={fullHref} className="subpage-chip">
+                    Visual Lesson &amp; Quiz &rarr;
+                  </Link>
+                ) : null;
+              })()}
             </div>
 
             <h1 className="editorial-title">{activeTopic.title}</h1>

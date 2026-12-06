@@ -9,6 +9,7 @@ import {
   type CategoryId,
   type GlossaryTerm
 } from "@/data/fieldGuide";
+import { getCanonicalLessonHrefFromLegacy } from "@/lib/legacyLessonLinks";
 import { CodeBlock } from "./CodeBlock";
 
 interface AiGlossaryClientProps {
@@ -317,6 +318,14 @@ export function AiGlossaryClient({
               <span className="article-index-meta">
                 Concept {activeIndex + 1} of {filteredTerms.length}
               </span>
+              {(() => {
+                const fullHref = getCanonicalLessonHrefFromLegacy("ai-term", activeTerm.id);
+                return fullHref ? (
+                  <Link href={fullHref} className="subpage-chip">
+                    Visual Lesson &amp; Quiz &rarr;
+                  </Link>
+                ) : null;
+              })()}
             </div>
 
             <h1 className="editorial-title">{activeTerm.name}</h1>

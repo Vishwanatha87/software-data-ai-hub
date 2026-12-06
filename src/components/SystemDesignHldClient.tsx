@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { HLD_MODULES, type HldKind } from "@/data/systemDesign";
+import { getCanonicalLessonHrefFromLegacy } from "@/lib/legacyLessonLinks";
 import { CodeBlock } from "./CodeBlock";
 import { useStudyTutor } from "./StudyTutorProvider";
 
@@ -235,6 +236,14 @@ export function SystemDesignHldClient({ initialStudyId = null }: SystemDesignHld
               <Link href="/system-design/capstone" className="layer-crumb-link">
                 Explore Capstone Build &rarr;
               </Link>
+              {(() => {
+                const fullHref = getCanonicalLessonHrefFromLegacy("sd-hld", activeStudy.id);
+                return fullHref ? (
+                  <Link href={fullHref} className="subpage-chip">
+                    Interactive Diagram &amp; Quiz &rarr;
+                  </Link>
+                ) : null;
+              })()}
             </div>
 
             <h1 className="editorial-title">{activeStudy.title}</h1>

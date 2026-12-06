@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { LLD_CATEGORIES, LLD_MODULES, type LldCategory } from "@/data/systemDesign";
+import { getCanonicalLessonHrefFromLegacy } from "@/lib/legacyLessonLinks";
 import { CodeBlock } from "./CodeBlock";
 import { useStudyTutor } from "./StudyTutorProvider";
 
@@ -207,6 +208,14 @@ export function SystemDesignLldClient({ initialModuleId = null }: SystemDesignLl
               <Link href="/system-design/tracker" className="layer-crumb-link">
                 Open 30-Day Tracker &rarr;
               </Link>
+              {(() => {
+                const fullHref = getCanonicalLessonHrefFromLegacy("sd-lld", activeModule.id);
+                return fullHref ? (
+                  <Link href={fullHref} className="subpage-chip">
+                    UML &amp; Full Lesson &rarr;
+                  </Link>
+                ) : null;
+              })()}
             </div>
 
             <h1 className="editorial-title">{activeModule.title}</h1>

@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SITE_META, TECHNOLOGY_TRACKS } from "@/data/tracks";
+import { DOMAINS } from "@/data/curriculum";
+import { SITE_META } from "@/data/tracks";
+import { useLearningProgress } from "./LearningProgressProvider";
 import { useStudyTutor } from "./StudyTutorProvider";
 import { useTheme } from "./ThemeProvider";
 
@@ -10,11 +12,23 @@ export function Navbar() {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
   const { isOpen, toggleTutor } = useStudyTutor();
+  const { progress } = useLearningProgress();
 
-  const activeTrack =
-    TECHNOLOGY_TRACKS.find(
-      (track) => pathname === track.href || pathname.startsWith(`${track.href}/`)
-    ) ?? null;
+  const activeDomain =
+    DOMAINS.find((d) => {
+      if (pathname === d.href || pathname.startsWith(`${d.href}/`)) return true;
+      if (
+        d.id === "core-engineering" &&
+        (pathname === "/backend" || pathname === "/data" || pathname === "/frontend")
+      ) {
+        return true;
+      }
+      return false;
+    }) ?? null;
+
+  const savedCount = Object.values(progress.lessons).filter(
+    (r) => r.bookmarked || r.needsRevision
+  ).length;
 
   return (
     <header className="site-header" id="top">
@@ -25,31 +39,38 @@ export function Navbar() {
               CDA
             </span>
             <span className="brand-text">
-              <span className="brand-title">{SITE_META.brandName}</span>
-              <span className="brand-sub">{SITE_META.fullTitle}</span>
+              <span className="brand-title">CDA Hub</span>
+              <span className="brand-sub">{SITE_META.brandName}</span>
             </span>
           </Link>
 
-          <nav className="track-tabs" aria-label="Technology tracks">
+          <nav className="track-tabs" aria-label="Learning domains">
             <Link href="/" className={`track-tab ${pathname === "/" ? "is-active" : ""}`}>
-              Overview
+              Dashboard
             </Link>
-            {TECHNOLOGY_TRACKS.map((track) => {
-              const isActive =
-                pathname === track.href || pathname.startsWith(`${track.href}/`);
+            {DOMAINS.map((domain) => {
+              const isActive = activeDomain?.id === domain.id;
               return (
                 <Link
-                  key={track.id}
-                  href={track.href}
+                  key={domain.id}
+                  href={domain.href}
                   className={`track-tab ${isActive ? "is-active" : ""}`}
                 >
-                  {track.shortLabel}
+                  <span className="nav-domain-num">{domain.number}</span> {domain.shortLabel}
                 </Link>
               );
             })}
           </nav>
 
           <div className="header-right-controls">
+            <Link
+              href="/practical?tab=revision"
+              className="subpage-chip"
+              title="Bookmarks & Revision Queue"
+            >
+              Saved ({savedCount})
+            </Link>
+
             {pathname !== "/ai/tutor" && (
               <button
                 type="button"
@@ -95,10 +116,17 @@ export function Navbar() {
           </div>
         </div>
 
-        {activeTrack && activeTrack.subpages.length > 1 && (
+        {activeDomain && activeDomain.legacySubpages && activeDomain.legacySubpages.length > 0 && (
           <div className="subnav-strip">
-            <nav className="subnav-links" aria-label={`${activeTrack.name} sections`}>
-              {activeTrack.subpages.map((sub) => {
+            <nav className="subnav-links" aria-label={`${activeDomain.name} sections`}>
+              <Link
+                href={activeDomain.href}
+                className={`subnav-link ${pathname === activeDomain.href ? "is-active" : ""}`}
+              >
+                Roadmap
+              </Link>
+              {activeDomain.legacySubpages.map((sub) => {
+                if (sub.href === activeDomain.href) return null;
                 const isSubActive = pathname === sub.href;
                 return (
                   <Link
@@ -111,7 +139,9 @@ export function Navbar() {
                 );
               })}
             </nav>
-            <span className="meta-pill">{activeTrack.name}</span>
+            <span className="meta-pill">
+              {activeDomain.number}. {activeDomain.name}
+            </span>
           </div>
         )}
       </div>
