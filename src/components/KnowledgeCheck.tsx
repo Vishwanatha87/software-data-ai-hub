@@ -56,10 +56,15 @@ export function KnowledgeCheck({
         {questions.map((q, qIdx) => {
           const picked = answers[q.id];
           return (
-            <fieldset key={q.id} className="quiz-question-block">
-              <legend className="quiz-q-title">
+            <div
+              key={q.id}
+              role="group"
+              aria-labelledby={`${lessonId}-${q.id}-label`}
+              className="quiz-question-block"
+            >
+              <div id={`${lessonId}-${q.id}-label`} className="quiz-q-title">
                 {qIdx + 1}. {q.question}
-              </legend>
+              </div>
               <div className="quiz-options">
                 {q.options.map((opt, optIdx) => {
                   const isPicked = picked === optIdx;
@@ -102,7 +107,7 @@ export function KnowledgeCheck({
                   {q.explanation}
                 </p>
               )}
-            </fieldset>
+            </div>
           );
         })}
       </div>
