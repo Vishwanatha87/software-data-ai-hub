@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { DiagramSpec } from "@/types/learning";
+import type { DiagramSpec } from "@/types/curriculum";
 import { AnimatedFlowDiagram } from "./AnimatedFlowDiagram";
 
 const MermaidDiagram = dynamic(
@@ -20,7 +20,7 @@ const InteractiveArchitectureDiagram = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="diagram-card diagram-loading">Loading interactive architecture...</div>
+      <div className="diagram-card diagram-loading">Loading interactive diagram...</div>
     )
   }
 );

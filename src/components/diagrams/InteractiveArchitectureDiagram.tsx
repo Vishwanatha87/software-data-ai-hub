@@ -16,7 +16,7 @@ import type {
   ComponentCategory,
   ReactFlowDiagramSpec,
   ReactFlowNodeSpec
-} from "@/types/learning";
+} from "@/types/curriculum";
 
 interface InteractiveArchitectureDiagramProps {
   spec: ReactFlowDiagramSpec;
@@ -27,21 +27,21 @@ const CATEGORY_COLORS: Record<
   { label: string; lightBg: string; lightBorder: string; darkBg: string; darkBorder: string }
 > = {
   client: {
-    label: "Client / Edge",
+    label: "Client",
     lightBg: "#f3eee5",
     lightBorder: "#78716c",
     darkBg: "#262f2c",
     darkBorder: "#94a3b8"
   },
   gateway: {
-    label: "Gateway / LB",
+    label: "Gateway / Rerank",
     lightBg: "rgba(180, 83, 9, 0.1)",
     lightBorder: "#b45309",
     darkBg: "rgba(251, 191, 36, 0.14)",
     darkBorder: "#fbbf24"
   },
   service: {
-    label: "Compute / Service",
+    label: "Service / Tool",
     lightBg: "rgba(15, 118, 110, 0.1)",
     lightBorder: "#0f766e",
     darkBg: "rgba(45, 212, 191, 0.14)",
@@ -55,28 +55,28 @@ const CATEGORY_COLORS: Record<
     darkBorder: "#fb923c"
   },
   database: {
-    label: "Database / Index",
+    label: "Vector / Index",
     lightBg: "rgba(67, 56, 202, 0.1)",
     lightBorder: "#4338ca",
     darkBg: "rgba(129, 140, 248, 0.16)",
     darkBorder: "#818cf8"
   },
   queue: {
-    label: "Queue / Stream",
+    label: "Queue",
     lightBg: "rgba(190, 18, 60, 0.08)",
     lightBorder: "#be123c",
     darkBg: "rgba(251, 113, 133, 0.14)",
     darkBorder: "#fb7185"
   },
   ai: {
-    label: "AI / LLM / Embed",
+    label: "AI / LLM",
     lightBg: "rgba(4, 120, 87, 0.11)",
     lightBorder: "#047857",
     darkBg: "rgba(52, 211, 153, 0.16)",
     darkBorder: "#34d399"
   },
   storage: {
-    label: "Storage / Docs",
+    label: "Docs / Storage",
     lightBg: "#f3eee5",
     lightBorder: "#57534e",
     darkBg: "#1e2623",
@@ -90,7 +90,6 @@ export function InteractiveArchitectureDiagram({
   const { theme } = useTheme();
   const isDark = theme === "dark";
   const [selectedNodeId, setSelectedNodeId] = useState<string>(spec.nodes[0]?.id ?? "");
-  const [showListView, setShowListView] = useState(false);
 
   const selectedSpec: ReactFlowNodeSpec | undefined = useMemo(
     () => spec.nodes.find((n) => n.id === selectedNodeId) ?? spec.nodes[0],
@@ -122,12 +121,7 @@ export function InteractiveArchitectureDiagram({
             }`,
             borderRadius: "10px",
             padding: "8px 10px",
-            width: 175,
-            boxShadow: isSelected
-              ? isDark
-                ? "0 0 0 3px rgba(45, 212, 191, 0.25)"
-                : "0 0 0 3px rgba(15, 118, 110, 0.2)"
-              : "none",
+            width: 190,
             cursor: "pointer"
           }
         };
@@ -164,11 +158,6 @@ export function InteractiveArchitectureDiagram({
     [spec.edges, isDark]
   );
 
-  const usedCategories = useMemo(
-    () => Array.from(new Set(spec.nodes.map((n) => n.category))),
-    [spec.nodes]
-  );
-
   return (
     <div className="diagram-card">
       <div className="diagram-header">
@@ -177,75 +166,29 @@ export function InteractiveArchitectureDiagram({
           <h3 className="diagram-title">{spec.title}</h3>
           {spec.caption && <p className="diagram-caption">{spec.caption}</p>}
         </div>
-        <div className="diagram-controls">
-          <button
-            type="button"
-            className="btn-inline"
-            onClick={() => setShowListView((v) => !v)}
-          >
-            {showListView ? "Show graph" : "Accessible list"}
-          </button>
-        </div>
       </div>
 
-      <div className="diagram-legend" aria-label="Component color legend">
-        {usedCategories.map((cat) => {
-          const p = CATEGORY_COLORS[cat];
-          return (
-            <span key={cat} className="legend-chip">
-              <span
-                className="legend-dot"
-                style={{ backgroundColor: isDark ? p.darkBorder : p.lightBorder }}
-                aria-hidden="true"
-              />
-              {p.label}
-            </span>
-          );
-        })}
+      <div className="reactflow-viewport" aria-label={spec.title}>
+        <ReactFlow
+          nodes={flowNodes}
+          edges={flowEdges}
+          fitView
+          fitViewOptions={{ padding: 0.2 }}
+          onNodeClick={(_, node) => setSelectedNodeId(node.id)}
+          nodesDraggable={false}
+          nodesConnectable={false}
+          proOptions={{ hideAttribution: true }}
+        >
+          <Background gap={18} size={1} color={isDark ? "#27312e" : "#e6dfd3"} />
+          <Controls showInteractive={false} />
+        </ReactFlow>
       </div>
-
-      {!showListView ? (
-        <div className="reactflow-viewport" aria-label={spec.title}>
-          <ReactFlow
-            nodes={flowNodes}
-            edges={flowEdges}
-            fitView
-            fitViewOptions={{ padding: 0.22 }}
-            onNodeClick={(_, node) => setSelectedNodeId(node.id)}
-            nodesDraggable={false}
-            nodesConnectable={false}
-            proOptions={{ hideAttribution: true }}
-          >
-            <Background
-              gap={18}
-              size={1}
-              color={isDark ? "#27312e" : "#e6dfd3"}
-            />
-            <Controls showInteractive={false} />
-          </ReactFlow>
-        </div>
-      ) : (
-        <ol className="diagram-fallback-list">
-          {spec.nodes.map((n) => (
-            <li key={n.id}>
-              <button
-                type="button"
-                className="btn-inline"
-                onClick={() => setSelectedNodeId(n.id)}
-              >
-                <strong>{n.label}</strong>
-              </button>{" "}
-              — {n.responsibility}
-            </li>
-          ))}
-        </ol>
-      )}
 
       {selectedSpec && (
         <div className="diagram-inspector" aria-live="polite">
           <div className="diagram-inspector-head">
             <span className="diagram-inspector-kicker">
-              Selected Component · {CATEGORY_COLORS[selectedSpec.category].label}
+              Selected: {CATEGORY_COLORS[selectedSpec.category].label}
             </span>
             {selectedSpec.metrics && (
               <span className="sd-time-pill">{selectedSpec.metrics}</span>

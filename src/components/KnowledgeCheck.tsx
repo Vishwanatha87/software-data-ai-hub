@@ -1,20 +1,26 @@
 "use client";
 
-import { useState } from "react";
-import { useLearningProgress } from "@/components/LearningProgressProvider";
-import type { QuizQuestion } from "@/types/learning";
+import { useEffect, useState } from "react";
+import type { QuizQuestion } from "@/types/curriculum";
 
-interface KnowledgeCheckQuizProps {
+interface KnowledgeCheckProps {
   lessonId: string;
   questions: QuizQuestion[];
+  onPassed?: () => void;
 }
 
-export function KnowledgeCheckQuiz({ lessonId, questions }: KnowledgeCheckQuizProps) {
-  const { getRecord, recordQuizResult } = useLearningProgress();
-  const record = getRecord(lessonId);
-
+export function KnowledgeCheck({
+  lessonId,
+  questions,
+  onPassed
+}: KnowledgeCheckProps) {
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    setAnswers({});
+    setSubmitted(false);
+  }, [lessonId]);
 
   if (questions.length === 0) return null;
 
@@ -24,7 +30,9 @@ export function KnowledgeCheckQuiz({ lessonId, questions }: KnowledgeCheckQuizPr
 
   const handleSubmit = () => {
     setSubmitted(true);
-    recordQuizResult(lessonId, scorePct);
+    if (correctCount === questions.length && onPassed) {
+      onPassed();
+    }
   };
 
   const handleReset = () => {
@@ -38,13 +46,10 @@ export function KnowledgeCheckQuiz({ lessonId, questions }: KnowledgeCheckQuizPr
         <div>
           <span className="diagram-kind-pill">Knowledge Check</span>
           <p className="quiz-sub">
-            Verify your mental model ({questions.length}{" "}
+            Verify your understanding ({questions.length}{" "}
             {questions.length === 1 ? "question" : "questions"}).
           </p>
         </div>
-        {typeof record.quizBestScore === "number" && (
-          <span className="sd-time-pill">Best score: {record.quizBestScore}%</span>
-        )}
       </div>
 
       <div className="quiz-questions-list">
@@ -71,7 +76,7 @@ export function KnowledgeCheckQuiz({ lessonId, questions }: KnowledgeCheckQuizPr
                     <label key={optIdx} className={`quiz-option ${stateClass}`}>
                       <input
                         type="radio"
-                        name={q.id}
+                        name={`${lessonId}-${q.id}`}
                         value={optIdx}
                         checked={isPicked}
                         disabled={submitted}
@@ -110,7 +115,7 @@ export function KnowledgeCheckQuiz({ lessonId, questions }: KnowledgeCheckQuizPr
             disabled={answeredCount < questions.length}
             onClick={handleSubmit}
           >
-            Check Answers ({answeredCount}/{questions.length})
+            Check Answer ({answeredCount}/{questions.length})
           </button>
         ) : (
           <div className="quiz-result-bar">
@@ -118,7 +123,7 @@ export function KnowledgeCheckQuiz({ lessonId, questions }: KnowledgeCheckQuizPr
               Score: {correctCount}/{questions.length} ({scorePct}%)
             </span>
             <button type="button" className="btn-secondary" onClick={handleReset}>
-              Retry Quiz
+              Retry
             </button>
           </div>
         )}

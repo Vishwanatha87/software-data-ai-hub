@@ -1,14 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
-import { CURRICULUM_NODES, DOMAIN_MAP } from "@/data/curriculum";
-import { GLOSSARY_TERMS, STUDY_PLAN } from "@/data/fieldGuide";
-import {
-  CAPSTONE_PROJECT,
-  FUNDAMENTALS_TOPICS,
-  HLD_MODULES,
-  LLD_MODULES
-} from "@/data/systemDesign";
-import { CURATED_RESOURCES, TRACK_STARTER_TOPICS } from "@/data/tracks";
+import { AI_MAIN_LESSONS } from "@/data/aiCurriculum";
 
 export const runtime = "nodejs";
 
@@ -26,64 +18,13 @@ interface RetrievedMatch {
 }
 
 const STOP_WORDS = new Set([
-  "a",
-  "an",
-  "and",
-  "are",
-  "as",
-  "at",
-  "be",
-  "between",
-  "by",
-  "can",
-  "do",
-  "does",
-  "explain",
-  "for",
-  "from",
-  "give",
-  "how",
-  "i",
-  "im",
-  "in",
-  "is",
-  "it",
-  "like",
-  "me",
-  "my",
-  "of",
-  "on",
-  "or",
-  "please",
-  "tell",
-  "the",
-  "this",
-  "to",
-  "use",
-  "vs",
-  "what",
-  "when",
-  "where",
-  "which",
-  "why",
-  "with",
-  "you",
-  "your"
+  "a", "an", "and", "are", "as", "at", "be", "between", "by", "can", "do", "does",
+  "explain", "for", "from", "give", "how", "i", "im", "in", "is", "it", "like",
+  "me", "my", "of", "on", "or", "please", "tell", "the", "this", "to", "use",
+  "vs", "what", "when", "where", "which", "why", "with", "you", "your"
 ]);
 
-const SHORT_DOMAIN_TOKENS = new Set([
-  "ai",
-  "db",
-  "ml",
-  "ui",
-  "ux",
-  "ci",
-  "cd",
-  "js",
-  "ts",
-  "os",
-  "io"
-]);
+const SHORT_DOMAIN_TOKENS = new Set(["ai", "ml", "dl", "kv", "nn"]);
 
 function hasWordMatch(haystack: string, token: string): boolean {
   const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -102,11 +43,7 @@ function scoreMatch(tokens: string[], title: string, body: string): number {
   return score;
 }
 
-/**
- * Multi-track Mini-RAG retriever across AI Glossary, System Design, Data, Frontend, and Backend topics.
- * Returns at most `limit` tightly matched concise snippets to keep prompt tokens small and fast.
- */
-function retrieveStudyContext(query: string, limit = 2): RetrievedMatch[] {
+function retrieveLessonContext(query: string, limit = 2): RetrievedMatch[] {
   const rawTokens = query
     .toLowerCase()
     .replace(/[^a-z0-9\s-]/g, " ")
@@ -116,139 +53,27 @@ function retrieveStudyContext(query: string, limit = 2): RetrievedMatch[] {
   const tokens = Array.from(new Set(rawTokens));
   if (tokens.length === 0) return [];
 
-  const searchableEntries: Array<{
-    id: string;
-    label: string;
-    href: string;
-    title: string;
-    body: string;
-    contextText: string;
-  }> = [
-    ...CURRICULUM_NODES.filter((n) => n.status === "implemented").map((node) => {
-      const domain = DOMAIN_MAP[node.primaryDomainId];
-      return {
-        id: `lesson-${node.id}`,
-        label: `${domain.number}. ${domain.shortLabel}: ${node.title}`,
-        href: `/learn/${node.id}`,
-        title: `${node.title} ${node.tags.join(" ")} ${domain.name}`,
-        body: `${node.summary} ${node.whyImportant}`,
-        contextText: `[${domain.name} · ${node.title}] ${node.summary} (Why it matters: ${node.whyImportant})`
-      };
-    }),
-    ...GLOSSARY_TERMS.map((term) => ({
-      id: term.id,
-      label: term.name,
-      href: `/ai/glossary?term=${encodeURIComponent(term.id)}`,
-      title: term.name,
-      body: `${term.tldr} ${term.analogy} ${term.definition}`,
-      contextText: `[AI · ${term.name}] ${term.tldr} (Analogy: ${term.analogy})`
-    })),
-    ...(["data", "frontend", "backend"] as const).flatMap((trackId) =>
-      TRACK_STARTER_TOPICS[trackId].map((topic) => ({
-        id: `${trackId}-${topic.title}`,
-        label: `${trackId.toUpperCase()}: ${topic.title}`,
-        href: `/${trackId}`,
-        title: `${topic.title} ${topic.tag}`,
-        body: `${topic.summary} ${topic.analogy} ${topic.keyTakeaways.join(" ")}`,
-        contextText: `[${trackId.toUpperCase()} · ${topic.title}] ${topic.summary} (Analogy: ${topic.analogy})`
-      }))
-    ),
-    ...FUNDAMENTALS_TOPICS.map((item) => ({
-      id: `sd-fund-${item.id}`,
-      label: `SD Fundamentals: ${item.title}`,
-      href: `/system-design/fundamentals?topic=${encodeURIComponent(item.id)}`,
-      title: `${item.title} ${item.groupLabel}`,
-      body: `${item.tldr} ${item.analogy} ${item.howItWorks.join(" ")}`,
-      contextText: `[System Design · ${item.groupLabel} · ${item.title}] ${item.tldr} (Analogy: ${item.analogy})`
-    })),
-    ...LLD_MODULES.map((mod) => ({
-      id: `sd-lld-${mod.id}`,
-      label: `SD LLD: ${mod.title}`,
-      href: `/system-design/lld?module=${encodeURIComponent(mod.id)}`,
-      title: `${mod.title} ${mod.categoryLabel} lld`,
-      body: `${mod.problemStatement} ${mod.designInsights.join(" ")}`,
-      contextText: `[System Design · LLD · ${mod.title}] ${mod.problemStatement}`
-    })),
-    ...HLD_MODULES.map((mod) => ({
-      id: `sd-hld-${mod.id}`,
-      label: `SD HLD: ${mod.title}`,
-      href: `/system-design/hld?study=${encodeURIComponent(mod.id)}`,
-      title: `${mod.title} ${mod.kindLabel} hld`,
-      body: `${mod.summary} ${mod.analogy} ${mod.breaksAt10x.map((b) => b.bottleneck).join(" ")}`,
-      contextText: `[System Design · HLD · ${mod.title}] ${mod.summary} (Analogy: ${mod.analogy})`
-    })),
-    ...CAPSTONE_PROJECT.milestones.map((m) => ({
-      id: `sd-cap-${m.id}`,
-      label: `TinyLink Capstone: ${m.title}`,
-      href: `/system-design/capstone?milestone=${encodeURIComponent(m.id)}`,
-      title: `tinylink url shortener capstone ${m.title} ${m.phaseLabel}`,
-      body: `${m.goal} ${m.deliverables.join(" ")}`,
-      contextText: `[TinyLink Capstone · Step ${m.stepNumber}] ${m.goal}`
-    }))
-  ];
-
   const candidates: RetrievedMatch[] = [];
-  for (const entry of searchableEntries) {
-    const score = scoreMatch(tokens, entry.title, entry.body);
-    if (score >= 4) {
-      candidates.push({
-        id: entry.id,
-        label: entry.label,
-        href: entry.href,
-        contextText: entry.contextText,
-        score
-      });
+  for (const main of AI_MAIN_LESSONS) {
+    for (const sub of main.sublessons) {
+      const score = scoreMatch(
+        tokens,
+        `${main.title} ${sub.title}`,
+        `${sub.tldr} ${sub.overview} ${sub.analogy}`
+      );
+      if (score >= 4) {
+        candidates.push({
+          id: sub.id,
+          label: `${main.number}. ${sub.title}`,
+          href: `/?lesson=${encodeURIComponent(sub.id)}`,
+          contextText: `[${main.title} · ${sub.title}] ${sub.tldr} (Analogy: ${sub.analogy})`,
+          score
+        });
+      }
     }
   }
 
   return candidates.sort((a, b) => b.score - a.score).slice(0, limit);
-}
-
-/**
- * Selects relevant online learning resources across AI, System Design, Data, Frontend, and Backend.
- */
-function findMatchingResources(query: string, limit = 5) {
-  const q = query.toLowerCase();
-  const trackHints: Array<"ai" | "system-design" | "data" | "frontend" | "backend"> = [];
-  if (/(ai|llm|rag|agent|mcp|eval|prompt|vector|embedding)/.test(q)) trackHints.push("ai");
-  if (
-    /(system design|lld|hld|dns|tcp|http|sse|websocket|btree|mvcc|wal|locking|solid|strategy|lru|token bucket|rate limit|singleflight|consistent hash|outbox|tinylink|shortener|cap|pacelc|raft|paxos|snowflake|circuit breaker|bulkhead|saga|2pc|cdc|crawler|uber|geohash|hls|dynamodb|quorum|graphql|grpc|jwt|oauth|sharding|replica|scheduler)/.test(
-      q
-    )
-  ) {
-    trackHints.push("system-design");
-  }
-  if (/(data|sql|etl|cdc|pipeline|warehouse|olap|oltp|kafka|stream)/.test(q)) trackHints.push("data");
-  if (/(front|react|next|css|ui|dom|ssr|csr|ssg|web)/.test(q)) trackHints.push("frontend");
-  if (/(back|api|postgres|database|index|queue|worker|auth|server|system)/.test(q)) {
-    trackHints.push("backend");
-  }
-
-  const allStudyPlanResources = STUDY_PLAN.flatMap((w) =>
-    w.resources.map((r) => ({
-      track: "ai" as const,
-      title: r.label,
-      url: r.url,
-      kind: r.type,
-      note: `Week ${w.week}: ${w.title}`
-    }))
-  );
-
-  const combined = [...CURATED_RESOURCES, ...allStudyPlanResources];
-  const filtered =
-    trackHints.length > 0
-      ? combined.filter((r) => trackHints.includes(r.track))
-      : CURATED_RESOURCES;
-
-  // Deduplicate by URL
-  const seen = new Set<string>();
-  return filtered
-    .filter((r) => {
-      if (seen.has(r.url)) return false;
-      seen.add(r.url);
-      return true;
-    })
-    .slice(0, limit);
 }
 
 export async function POST(req: Request) {
@@ -257,7 +82,7 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         error:
-          "Missing GEMINI_API_KEY. Paste your key from Google AI Studio into .env.local (GEMINI_API_KEY=...) and restart npm run dev."
+          "Missing GEMINI_API_KEY. Add GEMINI_API_KEY=... to .env.local and restart the dev server."
       },
       { status: 500 }
     );
@@ -286,39 +111,27 @@ export async function POST(req: Request) {
       ? body.previousInteractionId.trim()
       : undefined;
 
-  const matchedTopics = retrieveStudyContext(message, 2);
-  const sourcesPayload = matchedTopics.map((m) => ({
+  const matched = retrieveLessonContext(message, 2);
+  const sourcesPayload = matched.map((m) => ({
     id: m.id,
     name: m.label,
     href: m.href
   }));
 
-  const wantsResources =
-    /(resource|course|learn|book|tutorial|doc|link|video|guide|where to study)/i.test(message);
-  const relevantResources = findMatchingResources(message, wantsResources ? 4 : 2);
-  const resourceContext = relevantResources
-    .map((r) => `- [${r.title}](${r.url}) (${r.kind})`)
-    .join("\n");
-
   const groundingContext =
-    matchedTopics.length > 0
-      ? matchedTopics.map((m) => m.contextText).join("\n")
-      : "No exact site note matched; answer from your engineering knowledge.";
+    matched.length > 0
+      ? matched.map((m) => m.contextText).join("\n")
+      : "No exact lesson matched; answer from your practical AI engineering knowledge.";
 
   const systemInstruction = [
-    "You are the Study Tutor for CDA Hub (Code · Data · AI), helping engineers learn Foundations, Core Engineering, System Design, AI Engineering, and Practical Projects.",
-    "Answer directly using both <handbook_context> and your broader software/system-design/AI/data engineering knowledge.",
+    "You are the AI Study Tutor for CDA Hub, helping software engineers master AI Engineering (ML foundations, Transformers, LLMs, RAG, Agents, MCP, Guardrails, and Evals).",
+    "Answer directly using both <lesson_context> and your broader production AI engineering knowledge.",
     "Use crisp Markdown: short ### headings, concise bullet points, bold key terms, and brief code blocks when helpful.",
-    "When the user asks for courses, docs, or study resources (or when helpful), include 2–3 relevant Markdown links [Title](url) from <curated_resources> or official docs.",
-    "Keep explanations beginner-friendly, practical, and scannable.",
+    "Keep explanations practical, accurate, and scannable.",
     "",
-    "<handbook_context>",
+    "<lesson_context>",
     groundingContext,
-    "</handbook_context>",
-    "",
-    "<curated_resources>",
-    resourceContext,
-    "</curated_resources>"
+    "</lesson_context>"
   ].join("\n");
 
   const ai = new GoogleGenAI({ apiKey });

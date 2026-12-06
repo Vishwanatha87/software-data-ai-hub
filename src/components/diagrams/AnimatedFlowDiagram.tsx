@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { AnimatedFlowDiagramSpec } from "@/types/learning";
+import type { AnimatedFlowDiagramSpec } from "@/types/curriculum";
 
 interface AnimatedFlowDiagramProps {
   spec: AnimatedFlowDiagramSpec;
@@ -26,7 +26,7 @@ export function AnimatedFlowDiagram({ spec }: AnimatedFlowDiagramProps) {
     <div className="diagram-card">
       <div className="diagram-header">
         <div>
-          <span className="diagram-kind-pill">Step-by-Step Interactive Flow</span>
+          <span className="diagram-kind-pill">Step-by-Step Flow</span>
           <h3 className="diagram-title">{spec.title}</h3>
           {spec.caption && <p className="diagram-caption">{spec.caption}</p>}
         </div>
@@ -70,9 +70,9 @@ export function AnimatedFlowDiagram({ spec }: AnimatedFlowDiagramProps) {
             <div key={step.id} className="animated-flow-item" role="listitem">
               <button
                 type="button"
-                className={`animated-node cat-${step.componentType} ${
-                  isActive ? "is-active" : ""
-                } ${isVisited ? "is-visited" : ""}`}
+                className={`animated-node ${isActive ? "is-active" : ""} ${
+                  isVisited ? "is-visited" : ""
+                }`}
                 onClick={() => {
                   setIsPlaying(false);
                   setActiveIdx(idx);
@@ -87,7 +87,9 @@ export function AnimatedFlowDiagram({ spec }: AnimatedFlowDiagramProps) {
               </button>
               {idx < spec.steps.length - 1 && (
                 <div
-                  className={`animated-connector ${isVisited || isActive ? "is-flowing" : ""}`}
+                  className={`animated-connector ${
+                    isVisited || isActive ? "is-flowing" : ""
+                  }`}
                   aria-hidden="true"
                 >
                   <span className="animated-pulse" />

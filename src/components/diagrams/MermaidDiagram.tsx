@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useTheme } from "@/components/ThemeProvider";
-import type { MermaidDiagramSpec } from "@/types/learning";
+import type { MermaidDiagramSpec } from "@/types/curriculum";
 
 interface MermaidDiagramProps {
   spec: MermaidDiagramSpec;
@@ -13,8 +13,7 @@ export function MermaidDiagram({ spec }: MermaidDiagramProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const containerRef = useRef<HTMLDivElement>(null);
   const [renderFailed, setRenderFailed] = useState(false);
-  const [showTextFallback, setShowTextFallback] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [showSteps, setShowSteps] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -30,16 +29,27 @@ export function MermaidDiagram({ spec }: MermaidDiagramProps) {
           startOnLoad: false,
           securityLevel: "strict",
           theme: "base",
+          htmlLabels: false,
+          flowchart: {
+            htmlLabels: false,
+            useMaxWidth: true,
+            wrappingWidth: 320,
+            padding: 18,
+            nodeSpacing: 42,
+            rankSpacing: 48
+          },
           themeVariables: {
             darkMode: isDark,
             background: isDark ? "#171d1b" : "#ffffff",
             primaryColor: isDark ? "#1e2623" : "#f3eee5",
             primaryTextColor: isDark ? "#f2efe9" : "#1c1917",
+            textColor: isDark ? "#f2efe9" : "#1c1917",
+            edgeLabelBackground: isDark ? "#171d1b" : "#ffffff",
             primaryBorderColor: isDark ? "#2dd4bf" : "#0f766e",
             lineColor: isDark ? "#5eead4" : "#0f766e",
             secondaryColor: isDark ? "#232d29" : "#faf7f2",
             tertiaryColor: isDark ? "#111615" : "#ffffff",
-            fontFamily: "Plus Jakarta Sans, sans-serif",
+            fontFamily: "Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, sans-serif",
             fontSize: "13px"
           }
         });
@@ -63,10 +73,10 @@ export function MermaidDiagram({ spec }: MermaidDiagramProps) {
   }, [spec.code, theme, uid]);
 
   return (
-    <div className={`diagram-card ${isExpanded ? "is-expanded" : ""}`}>
+    <div className="diagram-card">
       <div className="diagram-header">
         <div>
-          <span className="diagram-kind-pill">Mermaid Diagram</span>
+          <span className="diagram-kind-pill">Diagram</span>
           <h3 className="diagram-title">{spec.title}</h3>
           {spec.caption && <p className="diagram-caption">{spec.caption}</p>}
         </div>
@@ -74,19 +84,10 @@ export function MermaidDiagram({ spec }: MermaidDiagramProps) {
           <button
             type="button"
             className="btn-inline"
-            onClick={() => setShowTextFallback((v) => !v)}
+            onClick={() => setShowSteps((v) => !v)}
           >
-            {showTextFallback ? "Hide steps" : "Step breakdown"}
+            {showSteps ? "Hide steps" : "Step breakdown"}
           </button>
-          {!renderFailed && (
-            <button
-              type="button"
-              className="btn-inline"
-              onClick={() => setIsExpanded((v) => !v)}
-            >
-              {isExpanded ? "Compact" : "Expand"}
-            </button>
-          )}
         </div>
       </div>
 
@@ -96,11 +97,11 @@ export function MermaidDiagram({ spec }: MermaidDiagramProps) {
         </div>
       ) : (
         <div className="diagram-fallback-notice">
-          Diagram fallback view active — showing structured component flow.
+          Showing structured step breakdown.
         </div>
       )}
 
-      {(renderFailed || showTextFallback) && (
+      {(renderFailed || showSteps) && (
         <ol className="diagram-fallback-list">
           {spec.fallbackSteps.map((step) => (
             <li key={step.label}>

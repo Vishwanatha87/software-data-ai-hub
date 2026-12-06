@@ -6,15 +6,12 @@ import { CodeBlock } from "./CodeBlock";
 import { useStudyTutor } from "./StudyTutorProvider";
 
 const STARTER_PROMPTS = [
-  "Explain RAG like I'm a backend engineer",
-  "What is OLTP vs OLAP in Data Engineering?",
-  "Explain SSR vs CSR in React & Next.js",
-  "Suggest free resources to learn Backend & SQL"
+  "Explain Self-Attention & KV Caching simply",
+  "How do Hybrid Search (BM25 + Dense) and Reranking work?",
+  "When should I choose a Workflow vs. an AI Agent?",
+  "How do I build a 40-case RAG evaluation suite?"
 ];
 
-/**
- * Renders safe inline markdown: [Title](url), **bold**, *italic*, and `inline code`.
- */
 function renderInlineMarkdown(text: string): ReactNode[] {
   const pattern =
     /\[([^\]]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)|\*\*([^*]+)\*\*|`([^`]+)`|\*([^*\n]+)\*/g;
@@ -71,9 +68,6 @@ function renderInlineMarkdown(text: string): ReactNode[] {
   return parts;
 }
 
-/**
- * Renders structured prose blocks (headings, paragraphs, lists, horizontal rules) inside a non-code segment.
- */
 function renderProseBlocks(segment: string, keyPrefix: string): ReactNode[] {
   const lines = segment.replace(/\r\n/g, "\n").split("\n");
   const blocks: ReactNode[] = [];
@@ -99,19 +93,17 @@ function renderProseBlocks(segment: string, keyPrefix: string): ReactNode[] {
     if (headingMatch) {
       const level = headingMatch[1].length;
       const content = renderInlineMarkdown(headingMatch[2]);
-      if (level <= 3) {
-        blocks.push(
+      blocks.push(
+        level <= 3 ? (
           <h3 key={`${keyPrefix}-h-${blockIdx++}`} className="chat-h3">
             {content}
           </h3>
-        );
-      } else {
-        blocks.push(
+        ) : (
           <h4 key={`${keyPrefix}-h-${blockIdx++}`} className="chat-h4">
             {content}
           </h4>
-        );
-      }
+        )
+      );
       i += 1;
       continue;
     }
@@ -170,9 +162,6 @@ function renderProseBlocks(segment: string, keyPrefix: string): ReactNode[] {
   return blocks;
 }
 
-/**
- * Renders full Markdown with fenced code blocks (including partially streamed fences) + prose formatting.
- */
 function renderMarkdownMessage(text: string): ReactNode[] {
   const normalized = text.replace(/\r\n/g, "\n");
   const fenceRegex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)(?:```|$)/g;
@@ -183,8 +172,7 @@ function renderMarkdownMessage(text: string): ReactNode[] {
   for (const match of normalized.matchAll(fenceRegex)) {
     const idx = match.index ?? 0;
     if (idx > lastIndex) {
-      const proseSlice = normalized.slice(lastIndex, idx);
-      output.push(...renderProseBlocks(proseSlice, `seg-${segIdx++}`));
+      output.push(...renderProseBlocks(normalized.slice(lastIndex, idx), `seg-${segIdx++}`));
     }
 
     const lang = (match[1] || "text").toLowerCase();
@@ -205,14 +193,9 @@ function renderMarkdownMessage(text: string): ReactNode[] {
   return output;
 }
 
-interface StudyTutorChatProps {
-  compact?: boolean;
-}
-
-export function StudyTutorChat({ compact = false }: StudyTutorChatProps) {
+export function StudyTutorChat() {
   const { messages, isStreaming, error, interactionId, sendMessage, resetChat } = useStudyTutor();
   const [input, setInput] = useState("");
-  const [showHowItWorks, setShowHowItWorks] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -228,67 +211,29 @@ export function StudyTutorChat({ compact = false }: StudyTutorChatProps) {
   };
 
   return (
-    <div className={`tutor-shell ${compact ? "is-compact" : ""}`}>
+    <div className="tutor-shell is-compact">
       <div className="tutor-header-bar">
         <span className="tutor-status-pill">
-          {interactionId ? "Multi-turn session" : "AI · Data · Frontend · Backend"}
+          {interactionId ? "Multi-turn session" : "AI Engineering Tutor"}
         </span>
-        <div style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap" }}>
+        {messages.length > 0 && (
           <button
             type="button"
             className="btn-secondary btn-xs"
-            onClick={() => setShowHowItWorks((v) => !v)}
+            onClick={resetChat}
+            disabled={isStreaming}
           >
-            {showHowItWorks ? "Hide architecture" : "How it works"}
+            New chat
           </button>
-          {messages.length > 0 && (
-            <button
-              type="button"
-              className="btn-secondary btn-xs"
-              onClick={resetChat}
-              disabled={isStreaming}
-            >
-              New chat
-            </button>
-          )}
-        </div>
+        )}
       </div>
-
-      {showHowItWorks && (
-        <div className="tutor-explainer-card">
-          <ol className="steps-timeline">
-            <li className="step-row">
-              <span className="step-num">01</span>
-              <span className="step-text">
-                <strong>Client:</strong> Streams from <code>POST /api/chat</code> with{" "}
-                <code>previousInteractionId</code>.
-              </span>
-            </li>
-            <li className="step-row">
-              <span className="step-num">02</span>
-              <span className="step-text">
-                <strong>Multi-Track Grounding:</strong> Searches AI, Data, Frontend &amp; Backend
-                guides + curated online resources.
-              </span>
-            </li>
-            <li className="step-row">
-              <span className="step-num">03</span>
-              <span className="step-text">
-                <strong>@google/genai:</strong> Streams <code>gemini-3.5-flash-lite</code> (minimal
-                thinking) tokens over NDJSON.
-              </span>
-            </li>
-          </ol>
-        </div>
-      )}
 
       <div className="tutor-messages-box" aria-live="polite">
         {messages.length === 0 ? (
           <div className="tutor-empty">
-            <p className="tutor-empty-title">Ask your Study Tutor</p>
+            <p className="tutor-empty-title">Ask your AI Study Tutor</p>
             <p className="tutor-empty-desc">
-              Ask about any AI, Data, Frontend, or Backend concept—or ask for curated free courses,
-              docs, and study resources.
+              Ask about Transformers, RAG, MCP, Agents, or Evals—grounded in the lessons.
             </p>
             <div className="starter-chips">
               {STARTER_PROMPTS.map((prompt) => (
@@ -328,7 +273,7 @@ export function StudyTutorChat({ compact = false }: StudyTutorChatProps) {
                 </div>
                 {msg.sources && msg.sources.length > 0 && (
                   <div className="chat-sources">
-                    <span className="chat-sources-label">Related pages:</span>
+                    <span className="chat-sources-label">Related lessons:</span>
                     {msg.sources.map((src) => (
                       <Link key={src.id} href={src.href} className="chat-source-pill">
                         {src.name}
@@ -355,7 +300,7 @@ export function StudyTutorChat({ compact = false }: StudyTutorChatProps) {
           className="tutor-input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask a study question or request resources..."
+          placeholder="Ask an AI engineering question..."
           aria-label="Ask Study Tutor"
           disabled={isStreaming}
           maxLength={2000}

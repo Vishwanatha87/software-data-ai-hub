@@ -1,16 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
 import { StudyTutorChat } from "./StudyTutorChat";
 import { useStudyTutor } from "./StudyTutorProvider";
 
 export function StudyTutorDock() {
-  const pathname = usePathname();
   const { isOpen, openTutor, closeTutor } = useStudyTutor();
-
-  // Hide dock when the user is already on the full-page /ai/tutor route
-  const isDedicatedTutorPage = pathname === "/ai/tutor";
 
   useEffect(() => {
     if (!isOpen) return;
@@ -22,8 +17,6 @@ export function StudyTutorDock() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isOpen, closeTutor]);
-
-  if (isDedicatedTutorPage) return null;
 
   return (
     <>
@@ -40,14 +33,11 @@ export function StudyTutorDock() {
       )}
 
       {isOpen && (
-        <aside
-          className="tutor-dock"
-          aria-label="Study Tutor side panel"
-        >
+        <aside className="tutor-dock" aria-label="Study Tutor side panel">
           <div className="tutor-dock-header">
             <div>
-              <span className="tutor-dock-kicker">Code · Data · AI</span>
-              <h2 className="tutor-dock-title">Study Tutor</h2>
+              <span className="tutor-dock-kicker">CDA Hub</span>
+              <h2 className="tutor-dock-title">AI Study Tutor</h2>
             </div>
             <button
               type="button"
@@ -61,7 +51,7 @@ export function StudyTutorDock() {
           </div>
 
           <div className="tutor-dock-body">
-            <StudyTutorChat compact />
+            <StudyTutorChat />
           </div>
         </aside>
       )}

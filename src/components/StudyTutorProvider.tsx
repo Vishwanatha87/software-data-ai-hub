@@ -30,7 +30,7 @@ interface StudyTutorContextValue {
 }
 
 const StudyTutorContext = createContext<StudyTutorContextValue | null>(null);
-const OPEN_STORAGE_KEY = "codedata-ai:tutor-open";
+const OPEN_STORAGE_KEY = "cdahub:tutor-open";
 
 export function StudyTutorProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -132,7 +132,9 @@ export function StudyTutorProvider({ children }: { children: ReactNode }) {
             }
             if (event.sources && event.sources.length > 0) {
               setMessages((prev) =>
-                prev.map((m) => (m.id === assistantMsgId ? { ...m, sources: event.sources } : m))
+                prev.map((m) =>
+                  m.id === assistantMsgId ? { ...m, sources: event.sources } : m
+                )
               );
             }
           } else if (event.type === "delta" && event.text) {

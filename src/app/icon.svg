@@ -12,7 +12,7 @@
     dy="0.35em"
     text-anchor="middle"
     fill="#ffffff"
-    font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace"
+    font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
     font-weight="800"
     font-size="23"
     letter-spacing="-0.6"
